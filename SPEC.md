@@ -53,7 +53,7 @@ siatkę dającą najmniejszy arkusz mieszczący się w maszynie.
 | Grzbiet – klejona (frez) | 2 mm | 4 mm |
 | Główka / stopka strony | min. 3 mm | 6 mm |
 | Przód (krawędź boczna) strony | 3 mm | 6 mm |
-| Zewnętrzne krawędzie układu | 3 mm | – |
+| Zewnętrzne krawędzie układu | spad mieści się w marginesie maszyny – **nie dodaje się go osobno** | – |
 | Akcydens – każda krawędź użytku | 3 mm | 6 mm |
 
 ## 5. Maszyna drukarska
@@ -62,8 +62,11 @@ siatkę dającą najmniejszy arkusz mieszczący się w maszynie.
 |---|---|
 | Maksymalny format arkusza | **720 × 1020 mm** (zawsze zakładany) |
 | Chwyt (na dłuższym boku arkusza) | **11 mm** |
-| Margines na przeciwległym długim boku | **11 mm** (maszyna 8-kolorowa z odwracaniem – stałe martwe pole, razem 22 mm) |
+| Margines na przeciwległym długim boku | **11 mm** (maszyna 8-kolorowa – stałe martwe pole, razem 22 mm) |
 | Marginesy boczne (krótsze boki) | **min. 3 mm** każdy |
+
+Guma na obwodzie cylindra ma 700 mm, więc 11 mm chwytu obejmuje już ok. 1 mm spadu
+na zewnętrznej krawędzi układu.
 
 Sposób druku (z dwóch form / na odwracanie) i liczba arkuszy na nakład
 **nie są uwzględniane** (ewentualnie w przyszłości).
@@ -76,23 +79,34 @@ Dla akcydensu kierunek włókna nie jest pilnowany.
 
 ## 7. Obliczenia
 
-Oznaczenia: W, H – format netto strony; s – spad/wycinek (3 mm); f – frez
-(2 mm dla klejonej, 0 dla zeszytowej); k × r – kolumny × rzędy.
+Oznaczenia: W, H – format netto strony; s – wycinek na stronę (3 mm); f – frez
+na stronę (2 mm dla klejonej, 0 dla zeszytowej); k × r – kolumny × rzędy
+(k – w kierunku szerokości strony, r – w kierunku wysokości / grzbietu).
 
-- szerokość zadruku `A = k × (W + s + f)`
-- wysokość zadruku `B = r × (H + 2s)`
-- akcydens: `A = k × (W + 2s)`, `B = r × (H + 2s)`
+### Krok 1 – układ stron bez zewnętrznych krawędzi
 
-Do wymiaru zadruku dodawane są marginesy maszyny. Martwe pole 2 × 11 mm leży
-wzdłuż **dłuższych boków** arkusza, więc dodawane jest do wymiaru, który staje się
-krótszym bokiem; do drugiego wymiaru dodawane są marginesy boczne 2 × 3 mm:
+Zeszytowa i klejona (k parzyste – k/2 rozkładówek):
 
-- orientacja 1: (A + 2 × 3) × (B + 2 × 11),
-- orientacja 2: (A + 2 × 11) × (B + 2 × 3),
-- orientacja jest poprawna, jeśli wymiar z dodanym 22 mm jest krótszym bokiem;
-- wynik musi się zmieścić w 720 × 1020 mm (krótszy bok ≤ 720, dłuższy ≤ 1020);
+- `A = k × W + (k/2) × 2f + (k/2 − 1) × 2s` – grzbiety rozkładówek + rozcinki przód–przód
+- `B = r × H + (r − 1) × 2s` – wycinki między główkami/stopkami
+
+Akcydens:
+
+- `A = k × W + (k − 1) × 2s`
+- `B = r × H + (r − 1) × 2s`
+
+### Krok 2 – zewnętrzne marginesy
+
+Na zewnętrznych krawędziach margines = **większa z wartości: spad albo margines
+maszyny** (nie suma). Martwe pole 2 × 11 mm leży wzdłuż **dłuższych boków**
+arkusza, marginesy boczne 2 × 3 mm – wzdłuż krótszych:
+
+- orientacja 1: (A + 2 × 11) × (B + 2 × 3)
+- orientacja 2: (A + 2 × 3) × (B + 2 × 11)
+- orientacja jest poprawna, jeśli wymiar z dodanym 2 × 11 mm jest **krótszym** bokiem;
+- arkusz musi się zmieścić w maszynie: krótszy bok ≤ 720, dłuższy ≤ 1020;
 - optymalna jest **największa składka** (dla akcydensu: największa liczba użytków),
-  która spełnia te warunki.
+  która spełnia te warunki; przy kilku poprawnych – ta o mniejszej powierzchni.
 
 ## 8. Wynik
 
@@ -106,13 +120,16 @@ krótszym bokiem; do drugiego wymiaru dodawane są marginesy boczne 2 × 3 mm:
 
 Strona 165 × 235, oprawa klejona. Optymalna jest składka **32-stronicowa** (4 × 4):
 
-- A = 4 × (165 + 3 + 2) = **680 mm**
-- B = 4 × (235 + 6) = **964 mm**
-- arkusz = (680 + 22) × (964 + 6) = **702 × 970 mm**, włókno wzdłuż boku **970 mm**
-  (równolegle do grzbietu); mieści się w 720 × 1020.
-- składka 64-stronicowa (8 × 4) wymaga A = 1360 mm – nie mieści się.
+- A = 4 × 165 + 2 × 4 (frez) + 1 × 6 (rozcinka w środku) = **674 mm**
+- B = 4 × 235 + 3 × 6 (wycinki między główkami) = **958 mm**
+- arkusz = (674 + 2 × 11) × (958 + 2 × 3) = **696 × 964 mm**, włókno wzdłuż boku
+  **964 mm** (równolegle do grzbietu); mieści się w 720 × 1020.
+- składka 64-stronicowa (8 × 4) wymaga A = 1368 mm – nie mieści się.
 
-Dla porównania składka 16-stronicowa (4 × 2): **686 × 504 mm**, włókno wzdłuż 504.
+Dla porównania:
+
+- ta sama strona, oprawa zeszytowa, składka 32: **688 × 964 mm**
+- oprawa klejona, składka 16 (4 × 2): **680 × 498 mm**, włókno wzdłuż boku 498
 
 ## 10. Poza zakresem (na później)
 
