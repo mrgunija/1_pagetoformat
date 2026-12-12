@@ -124,7 +124,7 @@ Strona 165 × 235, oprawa klejona. Optymalna jest składka **32-stronicowa** (4 
 - B = 4 × 235 + 3 × 6 (wycinki między główkami) = **958 mm**
 - arkusz = (674 + 2 × 11) × (958 + 2 × 3) = **696 × 964 mm**, włókno wzdłuż boku
   **964 mm** (równolegle do grzbietu); mieści się w 720 × 1020.
-- składka 64-stronicowa (8 × 4) wymaga A = 1368 mm – nie mieści się.
+- składka 64-stronicowa (8 × 4) wymaga A = 8 × 165 + 4 × 4 + 3 × 6 = 1354 mm – nie mieści się.
 
 Dla porównania:
 
