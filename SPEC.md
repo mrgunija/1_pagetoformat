@@ -131,8 +131,26 @@ Dla porównania:
 - ta sama strona, oprawa zeszytowa, składka 32: **688 × 964 mm**
 - oprawa klejona, składka 16 (4 × 2): **680 × 498 mm**, włókno wzdłuż boku 498
 
+### Przykład 2 – strona 226 × 326, składka 16 (4 × 2)
+
+- klejona: A = 4 × 226 + 2 × 4 + 6 = 918, B = 2 × 326 + 6 = 658
+  → arkusz **680 × 924 mm**, włókno wzdłuż boku **680** (krótszego)
+- zeszytowa: A = 4 × 226 + 6 = 910 → arkusz **680 × 916 mm**, włókno wzdłuż 680
+- składka 32 nie mieści się (B = 4 × 326 + 3 × 6 = 1322) – 16 to optimum
+- np. arkusz 700 × 1000 pasuje tylko z włóknem wzdłuż boku 700
+
+*(wynik do potwierdzenia przez zamawiającego)*
+
 ## 10. Poza zakresem (na później)
 
 - liczba arkuszy na egzemplarz / nakład,
 - sposób druku (odwracanie),
 - narastanie w zeszytach, zakładka dla zbieraczko-szywarki.
+
+## 11. Otwarte pytania (stan na 2026-12-12)
+
+- Oprawa w programie: **obowiązkowy wybór** przed liczeniem, czy **wyniki dla
+  wszystkich opraw obok siebie**? (do decyzji)
+- Potwierdzić wynik przykładu 2 (226 × 326).
+
+Następny krok: budowa programu (jeden plik HTML, działający w przeglądarce, offline).
