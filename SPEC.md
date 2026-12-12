@@ -14,7 +14,7 @@ dobiera użytkownik według dostępności w papierni lub możliwości przekrawac
 |---|---|---|
 | Format netto strony (szer × wys) | 165 × 235 mm | wymiar po obcięciu |
 | Rodzaj oprawy | zeszytowa / klejona / akcydens | patrz p. 2 |
-| Składka / liczba użytków | 16 stron | patrz p. 3; program pokazuje też wszystkie warianty |
+| Składka / liczba użytków | (automatycznie) | domyślnie program wybiera **największą składkę mieszczącą się w maszynie**; pokazuje też pozostałe warianty |
 
 Wartości technologiczne (p. 4 i 5) mają wartości domyślne, z możliwością zmiany.
 
@@ -61,9 +61,9 @@ siatkę dającą najmniejszy arkusz mieszczący się w maszynie.
 | Parametr | Wartość domyślna |
 |---|---|
 | Maksymalny format arkusza | **720 × 1020 mm** (zawsze zakładany) |
-| Chwyt (na dłuższym boku arkusza) | **min. 11 mm** |
-| Margines przeciwległy do chwytu | 5 mm *(do potwierdzenia)* |
-| Marginesy boczne | 5 mm każdy *(do potwierdzenia)* |
+| Chwyt (na dłuższym boku arkusza) | **11 mm** |
+| Margines na przeciwległym długim boku | **11 mm** (maszyna 8-kolorowa z odwracaniem – stałe martwe pole, razem 22 mm) |
+| Marginesy boczne (krótsze boki) | **min. 3 mm** każdy |
 
 Sposób druku (z dwóch form / na odwracanie) i liczba arkuszy na nakład
 **nie są uwzględniane** (ewentualnie w przyszłości).
@@ -72,7 +72,7 @@ Sposób druku (z dwóch form / na odwracanie) i liczba arkuszy na nakład
 
 Włókno musi biec **równolegle do grzbietu**, czyli wzdłuż wysokości strony.
 Program w wyniku zawsze podaje, wzdłuż którego boku arkusza ma biec włókno.
-Dla akcydensu włókno nie jest wymuszane *(do potwierdzenia)*.
+Dla akcydensu kierunek włókna nie jest pilnowany.
 
 ## 7. Obliczenia
 
@@ -83,13 +83,16 @@ Oznaczenia: W, H – format netto strony; s – spad/wycinek (3 mm); f – frez
 - wysokość zadruku `B = r × (H + 2s)`
 - akcydens: `A = k × (W + 2s)`, `B = r × (H + 2s)`
 
-Do wymiaru zadruku dodawane są marginesy maszyny. Chwyt leży na **dłuższym boku**
-arkusza, więc dodawany jest do tego wymiaru, który daje krótszy bok:
+Do wymiaru zadruku dodawane są marginesy maszyny. Martwe pole 2 × 11 mm leży
+wzdłuż **dłuższych boków** arkusza, więc dodawane jest do wymiaru, który staje się
+krótszym bokiem; do drugiego wymiaru dodawane są marginesy boczne 2 × 3 mm:
 
-- arkusz = (A + 2 × bok) × (B + chwyt + margines przeciwległy), albo w drugiej
-  orientacji (A + chwyt + margines przeciwległy) × (B + 2 × bok);
-- wybierana jest poprawna orientacja (chwyt na dłuższym boku) o mniejszej powierzchni;
-- wynik musi się zmieścić w 720 × 1020 mm.
+- orientacja 1: (A + 2 × 3) × (B + 2 × 11),
+- orientacja 2: (A + 2 × 11) × (B + 2 × 3),
+- orientacja jest poprawna, jeśli wymiar z dodanym 22 mm jest krótszym bokiem;
+- wynik musi się zmieścić w 720 × 1020 mm (krótszy bok ≤ 720, dłuższy ≤ 1020);
+- optymalna jest **największa składka** (dla akcydensu: największa liczba użytków),
+  która spełnia te warunki.
 
 ## 8. Wynik
 
@@ -101,15 +104,15 @@ arkusza, więc dodawany jest do tego wymiaru, który daje krótszy bok:
 
 ## 9. Przykład kontrolny
 
-Strona 165 × 235, oprawa klejona, składka 16-stronicowa (4 × 2):
+Strona 165 × 235, oprawa klejona. Optymalna jest składka **32-stronicowa** (4 × 4):
 
 - A = 4 × (165 + 3 + 2) = **680 mm**
-- B = 2 × (235 + 6) = **482 mm**
-- arkusz = (680 + 10) × (482 + 11 + 5) = **690 × 498 mm**, włókno wzdłuż boku **498 mm**
+- B = 4 × (235 + 6) = **964 mm**
+- arkusz = (680 + 22) × (964 + 6) = **702 × 970 mm**, włókno wzdłuż boku **970 mm**
   (równolegle do grzbietu); mieści się w 720 × 1020.
+- składka 64-stronicowa (8 × 4) wymaga A = 1360 mm – nie mieści się.
 
-Wniosek praktyczny: na typowym 610 × 860 ta składka się zmieści, ale tylko
-przy włóknie wzdłuż krótszego boku (610).
+Dla porównania składka 16-stronicowa (4 × 2): **686 × 504 mm**, włókno wzdłuż 504.
 
 ## 10. Poza zakresem (na później)
 
