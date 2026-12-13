@@ -1,6 +1,6 @@
-# Minimalny arkusz
+# Format arkusza
 
-Kalkulator minimalnego formatu arkusza do druku offsetowego. Dla podanego formatu
+Kalkulator minimalnego i optymalnego formatu arkusza do druku offsetowego. Dla podanego formatu
 netto strony liczy najmniejszy arkusz dla oprawy **zeszytowej** i **klejonej**
 (obok siebie) albo dla **akcydensu**, z wycinkami, frezem, martwym polem maszyny
 i kierunkiem włókna zgodnym z grzbietem.

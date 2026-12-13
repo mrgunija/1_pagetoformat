@@ -1,4 +1,4 @@
-# Kalkulator minimalnego arkusza – specyfikacja
+# Kalkulator formatu arkusza – specyfikacja
 
 Program wylicza **minimalny format arkusza** potrzebny do wydrukowania publikacji
 o zadanym formacie strony w druku offsetowym arkuszowym, z uwzględnieniem
@@ -193,13 +193,36 @@ Dla porównania:
 ### F1 – Minimalny arkusz *(etap 1 – zrobione, `index.html`)*
 Funkcja podstawowa: minimalny format arkusza dla danej produkcji, wg p. 1–9.
 
-### F2 – Arkusz optymalny (komfortowy) *(etap 2)*
-Oprócz arkusza minimalnego (technicznie wykonalne, ale na granicy – praca
-wolniejsza, trudniejsza) program podaje arkusz, na którym produkcja wykona
-zlecenie **płynnie, z założoną wydajnością**. Przydatne do zamówienia formatu
-w papierni.
+### F2 – Arkusz optymalny (komfortowy) *(etap 2 – w budowie)*
+Arkusz, na którym produkcja wykona zlecenie **płynnie, z założoną wydajnością**.
+Program pokazuje oba poziomy: przełącznik „Minimalny / Optymalny”, a przy wyniku
+i w tabeli – drugi poziom do porównania.
 
-Do ustalenia: wartości „komfortowe” wycinków i marginesów (minimum vs komfort).
+Wartości optymalne (domyślne, do zmiany w programie):
+
+| Miejsce | Minimalnie | Optymalnie |
+|---|---|---|
+| Przód strony – klejona (spad) | 3 mm | **8 mm** na stronę (między rozkładówkami 16) |
+| Przód – zeszytowa | 3 mm | margines **5 mm** + **przefalc 10 mm** (min. 8–9) |
+| Wycinka główek (łącznie) | 6 mm | **8 mm** |
+| Margines krótszych boków arkusza | 3 mm | 5 mm *(założenie – do potwierdzenia)* |
+| Łapki (długie boki) | 2 × 11 mm | 2 × 11 mm |
+
+**Przefalc (oprawa zeszytowa)** – różnica marginesu brutto przodu pierwszej i ostatniej
+strony składki; po złamaniu jedna połowa składki jest dłuższa o przefalc.
+Przy układzie 4 stron po szerokości: rozcinka środkowa = 2 × (margines + przefalc),
+np. 2 × (5 + 10) = 30 mm → po złożeniu z tyłu 15 mm, z przodu 5 mm.
+Przy układzie 2 stron po szerokości: zewnętrzne krawędzie nierówne – margines
+i margines + przefalc.
+
+Przykład potwierdzony (2026-12-13): 210 × 297, składka 16 (4 × 2):
+
+- klejona: 4 × 210 + 2 × 4 frez + 4 × 8 spad = **880**; 2 × 297 + 8 + 2 × 11 = **624** → **624 × 880**
+- zeszytowa: 4 × 210 + 30 rozcinka + 2 × 5 margines = **880**; 624 → **624 × 880**, przefalc 10 mm
+
+Do ustalenia: przefalc, gdy przód strony wypada przy łapkach (11 mm) – czy łapki
+liczą się do marginesu przodu (wtedy rozcinka 2 × (11 + 10) = 42 mm); wartości
+optymalne dla akcydensu.
 
 ### F3 – Kontrola zbyt dużego arkusza *(etap 3)*
 Czy posiadany papier nie jest **za duży** dla danej produkcji: zbyt duże wycinki /
@@ -244,5 +267,6 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 - 2026-12-13: dylemat 12 vs 16 dotyczy formatów zbliżonych do kwadratu (np. 210 × 210,
   228 × 228). Program wskazuje największą składkę, a gdy jest nią 12/24, podpowiada
   „Do rozważenia: składka 16 → …” (i odwrotnie). Wynik 210 × 210 potwierdzony.
+- 2026-12-13: F2 – arkusz optymalny (klejona: spad 8 mm; zeszytowa: przefalc 10 mm; główki 8 mm).
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).
