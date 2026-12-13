@@ -238,7 +238,11 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 - 2026-12-13: dodany wariant ułożenia składki 2 × 4 (i 4 × 8).
 - 2026-12-13: dodane składki 12 i 24 (2 × 12), np. dla formatu 210 × 210
   (optimum 24: zeszytowa 664 × 852, klejona 664 × 860).
-- Do potwierdzenia: czy układ 4 × 8 (składka 64 dla formatów poziomych) jest
-  stosowany; czy arkusz 64 to dwie składki 32 rozcinane przed falcowaniem.
+- 2026-12-13: arkusz 64-stronicowy jest **zawsze rozcinany** na mniejsze części –
+  na 2 × 32, a przy wyższej gramaturze jeszcze drobniej (gramatura → F2). Program
+  pokazuje „rozcinany na 2 × 32” i linię rozcięcia na rysunku. Do decyzji po obejrzeniu.
+- 2026-12-13: dylemat 12 vs 16 dotyczy formatów zbliżonych do kwadratu (np. 210 × 210,
+  228 × 228). Program wskazuje największą składkę, a gdy jest nią 12/24, podpowiada
+  „Do rozważenia: składka 16 → …” (i odwrotnie). Wynik 210 × 210 potwierdzony.
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).

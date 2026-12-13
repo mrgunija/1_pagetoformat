@@ -59,6 +59,7 @@ tbody tr:hover{background:var(--zone)}
 tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.alt{margin:-2px 0 10px;font-size:15px}.alt button{min-height:36px;margin-left:4px;border-color:var(--blueInk);color:var(--blueInk)}
 .note{font-size:13px;color:var(--mute);margin-top:28px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 </style>
@@ -110,6 +111,7 @@ const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165]
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
 const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
 const KEY='minarkusz.v1';
+const note=(p,short)=>p===24?(short?' (2 × 12)':' = 2 składki po 12'):p===64?(short?' (2 × 32)':' – arkusz rozcinany na 2 × 32'):'';
 const fx=n=>(Math.round(n*10)/10).toString().replace('.',',');
 let st={...DEF}, pick={zesz:null,klej:null,ak:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -202,6 +204,10 @@ function draw(o,P){
     const a=cols[i]+o.W+o.f, s0=map(a,rows[0],0,rows[o.r-1]+o.H-rows[0]);
     g+=`<line x1="${s0.x}" y1="${s0.y}" x2="${s0.x+s0.w}" y2="${s0.y+s0.h}" stroke="var(--pageLine)" stroke-dasharray="6 5" stroke-width="1"/>`;
   }
+  if(o.pages===64){ // arkusz 64 str. rozcinany na 2 × 32
+    const cut=o.k===8?map(cols[3]+o.W+P.s,0,0,sh.across==='A'?X:Y):map(0,rows[3]+o.H+P.s,sh.across==='A'?Y:X,0);
+    g+=`<line x1="${cut.x}" y1="${cut.y}" x2="${cut.x+cut.w}" y2="${cut.y+cut.h}" stroke="var(--bad)" stroke-width="3" stroke-dasharray="14 6"/>`;
+  }
   const fs=Math.max(14,X/40), mx=fs*2.2, my=fs*1.8;
   g+=`<text x="${X/2}" y="${Y+fs+6}" text-anchor="middle" font-size="${fs}" fill="var(--ink)" font-family="Space Grotesk">${fx(X)} mm</text>`;
   g+=`<text transform="translate(${X+fs*1.4} ${Y/2}) rotate(-90)" text-anchor="middle" font-size="${fs}" fill="var(--ink)" font-family="Space Grotesk">${fx(Y)} mm</text>`;
@@ -213,18 +219,22 @@ function draw(o,P){
   return `<svg class="sheet" viewBox="${-mx} ${-my} ${X+2*mx} ${Y+2*my}" role="img" aria-label="Rozmieszczenie na arkuszu ${fx(X)} na ${fx(Y)} mm">${g}</svg>`;
 }
 
-const legend=ak=>`<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${ak?'':`<span><i style="background:var(--frez)"></i>frez</span><span><i style="background:var(--blueInk);opacity:.55"></i>główka strony</span><span>- - - złam (grzbiet)</span>`}</div>`;
+const legend=(ak,cut)=>`<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${ak?'':`<span><i style="background:var(--frez)"></i>frez</span><span><i style="background:var(--blueInk);opacity:.55"></i>główka strony</span><span>- - - złam (grzbiet)</span>`}${cut?'<span><i style="background:var(--bad)"></i>rozcięcie na 2 × 32</span>':''}</div>`;
 
 function card(title,list,key,P){
   const fit=list.filter(o=>o.sh.fits), best=fit[fit.length-1];
   let sel=list.find(o=>o.pages===pick[key])||best;
   if(!sel)return `<section class="card"><h2>${title}</h2><p class="warn">Żadna składka nie mieści się w maszynie ${P.ms} × ${P.ml} mm.</p></section>`;
   const sh=sel.sh, isBest=sel===best;
-  const rowsH=list.map(o=>`<tr data-k="${key}" data-p="${o.pages}" class="${o===sel?'sel':''}"><td>${o.pages} str.${o.pages===24?' (2 × 12)':''}${o===best?' ★':''}</td><td>${o.k} × ${o.r}</td><td class="num">${fx(o.sh.Y)} × ${fx(o.sh.X)}</td><td>${fx(grainSide(o))}</td><td>${o.sh.fits?'<span class="okc">tak</span>':'<span class="warn">nie</span>'}</td></tr>`).join('');
+  // dylemat 12 vs 16: gdy największa jest składka z 12-stek, podpowiedz największą z rodziny 2^n (i odwrotnie, gdy wybrano ręcznie)
+  const fam=n=>n%12===0, other=fit.filter(o=>fam(o.pages)!==fam(sel.pages)&&o.pages>=8&&o.pages!==64).pop();
+  const alt=(fam(best.pages)||fam(sel.pages))?other:null;
+  const rowsH=list.map(o=>`<tr data-k="${key}" data-p="${o.pages}" class="${o===sel?'sel':''}"><td>${o.pages} str.${note(o.pages,1)}${o===best?' ★':''}</td><td>${o.k} × ${o.r}</td><td class="num">${fx(o.sh.Y)} × ${fx(o.sh.X)}</td><td>${fx(grainSide(o))}</td><td>${o.sh.fits?'<span class="okc">tak</span>':'<span class="warn">nie</span>'}</td></tr>`).join('');
   return `<section class="card"><h2>${title}</h2>
   <div class="big">${fx(sh.Y)} × ${fx(sh.X)} <small>mm</small></div>
-  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${sel.pages===24?' = 2 składki po 12':''} (${sel.k} × ${sel.r})${isBest?' – optimum':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
-  ${draw(sel,P)}${legend(false)}
+  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${note(sel.pages)} (${sel.k} × ${sel.r})${isBest?' – optimum':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
+  ${alt?`<div class="alt">Do rozważenia: <button type="button" data-k="${key}" data-p="${alt.pages}">składka ${alt.pages} → ${fx(alt.sh.Y)} × ${fx(alt.sh.X)} mm</button></div>`:''}
+  ${draw(sel,P)}${legend(false,sel.pages===64)}
   <div class="calc">${calcLines(sel,P)}</div>
   <table class="stack"><thead><tr><th>Składka</th><th>Układ szer. × wys.</th><th>Min. arkusz</th><th>Włókno wzdłuż</th><th>W maszynie</th></tr></thead><tbody>${rowsH}</tbody></table>
   </section>`;
@@ -267,7 +277,7 @@ $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;sync();render()});
 for(const k of ['w','h','s','f','g','b','ms','ml'])$(k).addEventListener('input',()=>{st[k]=$(k).value;pick={zesz:null,klej:null,ak:null};sync();render()});
 $('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,mode:st.mode};sync();render()});
-$('out').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;pick[tr.dataset.k]=+tr.dataset.p;render()});
+$('out').addEventListener('click',e=>{const tr=e.target.closest('[data-k]');if(!tr)return;pick[tr.dataset.k]=+tr.dataset.p;render()});
 sync();render();
 }
 </script>
