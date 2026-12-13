@@ -153,9 +153,30 @@ Dla porównania:
 - sposób druku (odwracanie),
 - narastanie w zeszytach, zakładka dla zbieraczko-szywarki.
 
+## 12. Pomysły na później (etap 2)
+
+### 12.1 Sprawdzenie konkretnego arkusza (papier resztkowy)
+Produkcja często pracuje na papierach resztkowych. Użytkownik wpisuje wymiar
+posiadanego arkusza (i kierunek włókna), a program odpowiada:
+
+- czy praca się mieści, a jeśli tak – jaka największa składka / ile użytków,
+- czy kierunek włókna jest zgodny z grzbietem,
+- ile zostaje zapasu na każdym boku,
+- na jakim poziomie się mieści: minimum czy komfort (p. 12.2).
+
+### 12.2 Arkusz „komfortowy” obok minimalnego
+Oprócz arkusza **minimalnego** (technicznie wykonalne, ale na granicy – praca
+wolniejsza, trudniejsza) program podaje arkusz **komfortowy**: taki, na którym
+produkcja wykona zlecenie płynnie, z założoną wydajnością. Przydatne do
+zamówienia formatu w papierni.
+
+Do ustalenia: jakie naddatki (wycinki, marginesy, inne) odróżniają poziom
+komfortowy od minimalnego.
+
 ## 11. Decyzje i stan prac
 
 - 2026-12-13: wyniki dla oprawy zeszytowej i klejonej pokazywane obok siebie.
 - 2026-12-13: wzory potwierdzone na przykładach 165 × 235 i 226 × 326.
+- 2026-12-13: zapisane pomysły na etap 2 (p. 12): sprawdzanie arkusza resztkowego, arkusz komfortowy.
 
 Następny krok: budowa programu (jeden plik HTML, działający w przeglądarce, offline).
