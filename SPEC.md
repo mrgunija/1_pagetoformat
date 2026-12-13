@@ -58,6 +58,10 @@ składka 16 – zeszytowa **616 × 864**, klejona **620 × 864**
 (4 × 210 + 3 × 6 + 2 × 3 = 864; 2 × 297 [+ 2 × 2 frez] + 2 × 11 = 616 [620]).
 Potwierdzone przez zamawiającego 2026-12-13.
 
+Przykład: strona 235 × 135 (oprawa wzdłuż krótszego boku), klejona, składka 32 (4 × 4):
+po szerokości 4 × 235 + 2 × 4 frez + 4 × 3 spad = **960**, po wysokości
+4 × 135 + 3 × 6 + 2 × 11 = **580** → arkusz **580 × 960**. Potwierdzone 2026-12-13.
+
 ### Akcydens – użytki
 Dowolna siatka kolumny × rzędy dla zadanej liczby użytków. Program wybiera
 siatkę dającą najmniejszy arkusz mieszczący się w maszynie.
