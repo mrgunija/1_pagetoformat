@@ -238,7 +238,7 @@ Przykład (2026-12-13): 295 × 205 – po wysokości 4 × 205 + 3 × 8 + 2 × 4 
 | | Minimalnie | Optymalnie |
 |---|---|---|
 | Wycinka między użytkami (łącznie) | **4 mm** | **6 mm** |
-| Łapki (długie boki) | 2 × 11 mm | 2 × 13 mm *(jak dla składek – do potwierdzenia)* |
+| Łapki (długie boki) | 2 × 11 mm | 2 × 13 mm (potwierdzone) |
 | Boki arkusza | 2 × 3 mm | 2 × 3 mm |
 
 Przykład: 226 × 326, 9 użytków (3 × 3) – minimalny 3 × 226 + 2 × 4 + 2 × 11 = **708** ×
