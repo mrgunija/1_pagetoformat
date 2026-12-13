@@ -110,6 +110,12 @@ arkusza, marginesy boczne 2 × 3 mm – wzdłuż krótszych:
 
 ## 8. Wynik
 
+Dla składek wyniki są pokazywane **równolegle: oprawa zeszytowa obok oprawy
+klejonej** – użytkownik nie musi wybierać oprawy przed liczeniem. Akcydens to
+osobny tryb (użytki zamiast składek).
+
+Dla każdej oprawy:
+
 - minimalny format arkusza (mm) i bok, wzdłuż którego ma biec włókno,
 - informacja, czy mieści się w maszynie 720 × 1020,
 - tabela wszystkich składek (4/8/16/32) z minimalnym arkuszem dla każdej,
@@ -139,7 +145,7 @@ Dla porównania:
 - składka 32 nie mieści się (B = 4 × 326 + 3 × 6 = 1322) – 16 to optimum
 - np. arkusz 700 × 1000 pasuje tylko z włóknem wzdłuż boku 700
 
-*(wynik do potwierdzenia przez zamawiającego)*
+*(wynik potwierdzony przez zamawiającego 2026-12-13)*
 
 ## 10. Poza zakresem (na później)
 
@@ -147,10 +153,9 @@ Dla porównania:
 - sposób druku (odwracanie),
 - narastanie w zeszytach, zakładka dla zbieraczko-szywarki.
 
-## 11. Otwarte pytania (stan na 2026-12-12)
+## 11. Decyzje i stan prac
 
-- Oprawa w programie: **obowiązkowy wybór** przed liczeniem, czy **wyniki dla
-  wszystkich opraw obok siebie**? (do decyzji)
-- Potwierdzić wynik przykładu 2 (226 × 326).
+- 2026-12-13: wyniki dla oprawy zeszytowej i klejonej pokazywane obok siebie.
+- 2026-12-13: wzory potwierdzone na przykładach 165 × 235 i 226 × 326.
 
 Następny krok: budowa programu (jeden plik HTML, działający w przeglądarce, offline).
