@@ -155,7 +155,7 @@ Dla porównania:
 
 ## 11. Plan funkcji (kolejność ważności)
 
-### F1 – Minimalny arkusz *(etap 1 – budowany teraz)*
+### F1 – Minimalny arkusz *(etap 1 – zrobione, `index.html`)*
 Funkcja podstawowa: minimalny format arkusza dla danej produkcji, wg p. 1–9.
 
 ### F2 – Arkusz optymalny (komfortowy) *(etap 2)*
@@ -184,10 +184,20 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 - ile zostaje zapasu na każdym boku,
 - na jakim poziomie: minimum / komfort (F2) / za duży – do przycięcia (F3).
 
+### Do wzbogacenia F2/F3 (zasady do ustalenia)
+- **Przefalc** w składce oprawy zeszytowej – różnica marginesu między pierwszą
+  (przednią) a ostatnią stroną składki.
+- **Gramatura papieru** – wpływa na wykonalność składki. Przykład: składka
+  32-stronicowa, oprawa zeszytowa, wycinka w głowie 6 mm, kreda 115 g – technicznie
+  trudna; dla optymalnej pracy wymaga większej wycinki albo przemontowania układu
+  stron tak, by falcować dwa arkusze po 16 stron zamiast jednego arkusza 32 stron.
+
 ## 12. Decyzje i stan prac
 
 - 2026-12-13: wyniki dla oprawy zeszytowej i klejonej pokazywane obok siebie.
 - 2026-12-13: wzory potwierdzone na przykładach 165 × 235 i 226 × 326.
 - 2026-12-13: plan funkcji F1–F3 (p. 11); F1 – minimalny arkusz – ma pierwszeństwo.
 
-Następny krok: budowa programu (jeden plik HTML, działający w przeglądarce, offline).
+- 2026-12-13: zbudowana F1 – `index.html` (jeden plik, działa w przeglądarce offline).
+
+Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).

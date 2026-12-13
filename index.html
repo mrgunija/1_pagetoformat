@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimalny arkusz</title>
+<meta name="claude:search" content="Kalkulator minimalnego formatu arkusza do druku offsetowego. Wpisuje się format netto strony, a program liczy najmniejszy arkusz dla oprawy zeszytowej i klejonej obok siebie (lub dla akcydensu), z wycinkami, frezem, chwytem maszyny i kierunkiem włókna. Pokazuje rysunek rozmieszczenia stron na arkuszu i rozpisane obliczenie. Narzędzie poligraficzne, impozycja, kalkulator formatu papieru.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--mute:light-dark(#5a6275,#98a2bb);
+--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcef,#263152);--blue:#1240e0;--blueInk:light-dark(#1240e0,#7d9bff);
+--page:light-dark(#ffffff,#1b2442);--pageLine:light-dark(#0b0f1a,#c9d3f0);--frez:light-dark(#ff6b3d,#ff8a63);--dead:light-dark(#c9d0e3,#2b3556);
+--ok:light-dark(#0b7a3e,#5fd796);--bad:light-dark(#c0262d,#ff7a7f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.strip{background:var(--blue);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.strip .wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;padding-block:14px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:700}
+.strip p{margin:0;opacity:.85;font-size:15px}
+.inputs{background:var(--zone);border-bottom:1px solid var(--line)}
+.inputs .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;padding-block:18px}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+input[type=number]{font:600 20px "Space Grotesk",sans-serif;width:96px;height:46px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+input[type=number].sm{font:500 16px Inter,sans-serif;width:80px;height:44px}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--blueInk);outline-offset:2px}
+.fmt{display:flex;align-items:center;gap:8px}
+.fmt span{font:600 20px "Space Grotesk"}
+.chips,.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips button{min-height:36px;font-size:14px;padding:0 10px}
+details{width:100%}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px;color:var(--blueInk)}
+.params{display:flex;flex-wrap:wrap;gap:12px 20px;padding-top:10px}
+.params small{display:block;color:var(--mute);font-size:13px;max-width:200px}
+main .wrap{padding-block:22px 40px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px}
+.card h2{font-size:22px;margin:0 0 2px}
+.big{font:700 clamp(36px,6vw,52px)/1.05 "Space Grotesk",sans-serif;margin:6px 0 4px;color:var(--blueInk)}
+.big small{font-size:.45em;color:var(--mute);font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;margin-bottom:10px}
+.facts b{font-weight:600}
+.warn{color:var(--bad);font-weight:600}
+.okc{color:var(--ok);font-weight:600}
+svg.sheet{width:100%;height:auto;display:block;background:var(--zone);border-radius:6px}
+.calc{background:var(--zone);border-radius:6px;padding:10px 12px;margin:12px 0;font-size:14px}
+.calc div{margin:2px 0}
+.calc code{font:500 14px "Space Grotesk",sans-serif;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mute);font-weight:500}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--zone)}
+tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.note{font-size:13px;color:var(--mute);margin-top:28px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="strip"><div class="wrap">
+<h1>Minimalny arkusz</h1>
+<p>druk offsetowy · maszyna do 720 × 1020 mm · włókno zgodne z grzbietem</p>
+</div></header>
+
+<section class="inputs"><div class="wrap">
+<div>
+<label for="w">Format netto strony (szer. × wys., mm)</label>
+<div class="fmt"><input id="w" type="number" min="10" max="1000" step="1" value="165" inputmode="decimal"><span>×</span><input id="h" type="number" min="10" max="1000" step="1" value="235" inputmode="decimal"></div>
+</div>
+<div>
+<label>Szybki wybór</label>
+<div class="chips" id="presets"></div>
+</div>
+<div>
+<label>Rodzaj pracy</label>
+<div class="seg" id="mode"><button data-m="sk" aria-pressed="true">Składki (zeszyt + klejona)</button><button data-m="ak" aria-pressed="false">Akcydens</button></div>
+</div>
+<details id="adv">
+<summary>Parametry technologiczne</summary>
+<div class="params">
+<div><label for="s">Wycinka na stronę</label><input class="sm" id="s" type="number" min="0" step="0.5" value="3"><small>główka/stopka i przód; między stronami ×2</small></div>
+<div><label for="f">Frez na stronę</label><input class="sm" id="f" type="number" min="0" step="0.5" value="2"><small>tylko oprawa klejona; w rozkładówce ×2</small></div>
+<div><label for="g">Martwe pole długich boków</label><input class="sm" id="g" type="number" min="0" step="0.5" value="11"><small>chwyt + strona przeciwna, każde</small></div>
+<div><label for="b">Margines krótszych boków</label><input class="sm" id="b" type="number" min="0" step="0.5" value="3"><small>każdy</small></div>
+<div><label for="ms">Maszyna – krótszy bok</label><input class="sm" id="ms" type="number" min="100" step="1" value="720"></div>
+<div><label for="ml">Maszyna – dłuższy bok</label><input class="sm" id="ml" type="number" min="100" step="1" value="1020"></div>
+<div style="align-self:center"><button id="reset" type="button">Przywróć domyślne</button></div>
+</div>
+</details>
+</div></section>
+
+<main><div class="wrap">
+<div class="cols" id="out"></div>
+<p class="note">Zewnętrzne krawędzie: spad mieści się w marginesie maszyny i nie jest doliczany osobno. Martwe pole leży wzdłuż dłuższych boków arkusza. Zasady obliczeń – plik SPEC.md w repozytorium.</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,mode:'sk'};
+const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[125,195],[135,205]];
+const LAY=[[2,1],[2,2],[4,2],[4,4],[8,4]];
+const KEY='minarkusz.v1';
+const fx=n=>(Math.round(n*10)/10).toString().replace('.',',');
+let st={...DEF}, pick={zesz:null,klej:null,ak:null};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+
+/* Arkusz dla wewnętrznego układu A×B (bez zewnętrznych krawędzi).
+   Martwe pole (g) wzdłuż dłuższych boków -> dodawane do wymiaru, który jest krótszym bokiem. */
+function sheet(A,B,P){
+  const g=Math.max(P.s,P.g), b=Math.max(P.s,P.b), opts=[];
+  for(const across of ['A','B']){
+    const Y=(across==='A'?A:B)+2*g;               // krótszy bok (z martwym polem)
+    const need=(across==='A'?B:A)+2*b;           // dłuższy bok (z marginesami bocznymi)
+    const X=Math.max(need,Y);
+    opts.push({across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,b});
+  }
+  opts.sort((p,q)=>(q.fits-p.fits)||(p.area-q.area));
+  return opts[0];
+}
+
+function signature(P,bind){
+  const f=bind==='klej'?P.f:0, s=P.s, W=P.w, H=P.h;
+  return LAY.map(([k,r])=>{
+    const A=k*W+(k/2)*2*f+(k/2-1)*2*s, B=r*H+(r-1)*2*s;
+    const sh=sheet(A,B,P);
+    return {k,r,pages:k*r*2,perSide:k*r,A,B,sh,f,W,H,bind,util:k*r*W*H/sh.area};
+  });
+}
+
+function akcydens(P){
+  const s=P.s, best={};
+  for(const [W,H,rot] of [[P.w,P.h,0],[P.h,P.w,1]]){
+    for(let k=1;k<=20;k++)for(let r=1;r<=20;r++){
+      const A=k*W+(k-1)*2*s, B=r*H+(r-1)*2*s;
+      if(Math.min(A,B)>P.ms||Math.max(A,B)>P.ml)continue;
+      const sh=sheet(A,B,P); if(!sh.fits)continue;
+      const n=k*r, o={k,r,n,A,B,sh,W,H,rot,f:0,bind:'ak',util:n*P.w*P.h/sh.area};
+      if(!best[n]||sh.area<best[n].sh.area)best[n]=o;
+    }
+  }
+  return Object.values(best).sort((a,b)=>b.n-a.n);
+}
+
+function calcLines(o,P){
+  const s=P.s, sh=o.sh, ak=o.bind==='ak';
+  const a=[`${o.k} × ${fx(o.W)}`], bb=[`${o.r} × ${fx(o.H)}`];
+  if(ak){ if(o.k>1)a.push(`${o.k-1} × ${fx(2*s)} wycinka`); }
+  else{
+    if(o.f>0)a.push(`${o.k/2} × ${fx(2*o.f)} frez`);
+    if(o.k/2-1>0)a.push(`${o.k/2-1} × ${fx(2*s)} rozcinka`);
+  }
+  if(o.r>1)bb.push(`${o.r-1} × ${fx(2*s)} wycinka`);
+  const gA=sh.across==='A', gTxt=`2 × ${fx(sh.g)} martwe pole`, bTxt=`2 × ${fx(sh.b)} margines`;
+  (gA?a:bb).push(gTxt); (gA?bb:a).push(bTxt);
+  const tA=gA?sh.Y:sh.X-sh.pad, tB=gA?sh.X-sh.pad:sh.Y;
+  const lA=ak?'po szerokości użytku':'po szerokości stron', lB=ak?'po wysokości użytku':'po wysokości stron (grzbiet)';
+  let h=`<div>${lA}: <code>${a.join(' + ')} = ${fx(tA)}</code></div><div>${lB}: <code>${bb.join(' + ')} = ${fx(tB)}</code></div>`;
+  if(sh.pad>0.01)h+=`<div>dłuższy bok wyrównany do krótszego: +${fx(sh.pad)} mm</div>`;
+  return h;
+}
+
+function grainSide(o){ // bok równoległy do grzbietu = wymiar B
+  const sh=o.sh; return sh.across==='B'?sh.Y:sh.X;
+}
+
+function draw(o,P){
+  const sh=o.sh, X=sh.X, Y=sh.Y, ak=o.bind==='ak';
+  // pozycje wzdłuż A (kolumny) i B (rzędy) – od zewnętrznej krawędzi
+  const offA=sh.across==='A'?sh.g:sh.b+sh.pad/2, offB=sh.across==='B'?sh.g:sh.b+sh.pad/2;
+  const cols=[];let p=offA;
+  for(let i=0;i<o.k;i++){cols.push(p);p+=o.W;
+    if(i<o.k-1)p+= ak?2*P.s:(i%2===0?2*o.f:2*P.s);}
+  const rows=[];p=offB;
+  for(let j=0;j<o.r;j++){rows.push(p);p+=o.H+(j<o.r-1?2*P.s:0);}
+  // rysunek: dłuższy bok poziomo; martwe pole góra/dół
+  const map=(a,b,wa,wb)=>sh.across==='A'?{x:b,y:a,w:wb,h:wa}:{x:a,y:b,w:wa,h:wb};
+  let g=`<rect x="0" y="0" width="${X}" height="${Y}" fill="var(--bg)" stroke="var(--pageLine)" stroke-width="1.5"/>`;
+  g+=`<rect x="0" y="0" width="${X}" height="${sh.g}" fill="var(--dead)"/><rect x="0" y="${Y-sh.g}" width="${X}" height="${sh.g}" fill="var(--dead)"/>`;
+  for(let j=0;j<o.r;j++)for(let i=0;i<o.k;i++){
+    const m=map(cols[i],rows[j],o.W,o.H);
+    g+=`<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="var(--page)" stroke="var(--pageLine)" stroke-width="1"/>`;
+    if(!ak&&o.f>0){ // frez przy grzbiecie
+      const sa=i%2===0?cols[i]+o.W:cols[i]-o.f, fm=map(sa,rows[j],o.f,o.H);
+      g+=`<rect x="${fm.x}" y="${fm.y}" width="${fm.w}" height="${fm.h}" fill="var(--frez)"/>`;
+    }
+    if(!ak){ // główka: rzędy parami główka do główki
+      const headEnd=j%2===0, hb=headEnd?rows[j]+o.H-3:rows[j], hm=map(cols[i]+6,hb,o.W-12,3);
+      g+=`<rect x="${hm.x}" y="${hm.y}" width="${hm.w}" height="${hm.h}" fill="var(--blueInk)" opacity=".55"/>`;
+    }
+  }
+  if(!ak)for(let i=0;i<o.k;i+=2){ // linie złamu (grzbiet)
+    const a=cols[i]+o.W+o.f, s0=map(a,rows[0],0,rows[o.r-1]+o.H-rows[0]);
+    g+=`<line x1="${s0.x}" y1="${s0.y}" x2="${s0.x+s0.w}" y2="${s0.y+s0.h}" stroke="var(--pageLine)" stroke-dasharray="6 5" stroke-width="1"/>`;
+  }
+  const fs=Math.max(14,X/40), mx=fs*2.2, my=fs*1.8;
+  g+=`<text x="${X/2}" y="${Y+fs+6}" text-anchor="middle" font-size="${fs}" fill="var(--ink)" font-family="Space Grotesk">${fx(X)} mm</text>`;
+  g+=`<text transform="translate(${X+fs*1.4} ${Y/2}) rotate(-90)" text-anchor="middle" font-size="${fs}" fill="var(--ink)" font-family="Space Grotesk">${fx(Y)} mm</text>`;
+  if(!ak){ // strzałka włókna – równolegle do grzbietu
+    const vert=sh.across==='B', c=fs*0.9;
+    const t=vert?`<g transform="translate(${-fs} ${Y/2}) rotate(-90)">`:`<g transform="translate(${X/2} ${-fs*0.6})">`;
+    g+=`${t}<text text-anchor="middle" font-size="${c}" fill="var(--blueInk)" font-family="Inter" font-weight="600">⟵ włókno ⟶</text></g>`;
+  }
+  return `<svg class="sheet" viewBox="${-mx} ${-my} ${X+2*mx} ${Y+2*my}" role="img" aria-label="Rozmieszczenie na arkuszu ${fx(X)} na ${fx(Y)} mm">${g}</svg>`;
+}
+
+const legend=ak=>`<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${ak?'':`<span><i style="background:var(--frez)"></i>frez</span><span><i style="background:var(--blueInk);opacity:.55"></i>główka strony</span><span>- - - złam (grzbiet)</span>`}</div>`;
+
+function card(title,list,key,P){
+  const fit=list.filter(o=>o.sh.fits), best=fit[fit.length-1];
+  let sel=list.find(o=>o.pages===pick[key])||best;
+  if(!sel)return `<section class="card"><h2>${title}</h2><p class="warn">Żadna składka nie mieści się w maszynie ${P.ms} × ${P.ml} mm.</p></section>`;
+  const sh=sel.sh, isBest=sel===best;
+  const rowsH=list.map(o=>`<tr data-k="${key}" data-p="${o.pages}" class="${o===sel?'sel':''}"><td>${o.pages} str.${o===best?' ★':''}</td><td>${o.k} × ${o.r}</td><td class="num">${fx(o.sh.Y)} × ${fx(o.sh.X)}</td><td>${fx(grainSide(o))}</td><td>${o.sh.fits?'<span class="okc">tak</span>':'<span class="warn">nie</span>'}</td></tr>`).join('');
+  return `<section class="card"><h2>${title}</h2>
+  <div class="big">${fx(sh.Y)} × ${fx(sh.X)} <small>mm</small></div>
+  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b> (${sel.k} × ${sel.r})${isBest?' – optimum':''}</span><span>włókno wzdłuż boku <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
+  ${draw(sel,P)}${legend(false)}
+  <div class="calc">${calcLines(sel,P)}</div>
+  <table class="stack"><thead><tr><th>Składka</th><th>Układ</th><th>Min. arkusz</th><th>Włókno wzdłuż</th><th>W maszynie</th></tr></thead><tbody>${rowsH}</tbody></table>
+  </section>`;
+}
+
+function cardAk(list,P){
+  if(!list.length)return `<section class="card"><h2>Akcydens</h2><p class="warn">Użytek nie mieści się w maszynie ${P.ms} × ${P.ml} mm.</p></section>`;
+  const best=list[0], sel=list.find(o=>o.n===pick.ak)||best, sh=sel.sh;
+  const rowsH=list.slice(0,24).map(o=>`<tr data-k="ak" data-p="${o.n}" class="${o===sel?'sel':''}"><td>${o.n}${o===best?' ★':''}</td><td>${o.k} × ${o.r}${o.rot?' (obrócone)':''}</td><td class="num">${fx(o.sh.Y)} × ${fx(o.sh.X)}</td><td>${Math.round(o.util*100)}%</td></tr>`).join('');
+  return `<section class="card"><h2>Akcydens – bez oprawy</h2>
+  <div class="big">${fx(sh.Y)} × ${fx(sh.X)} <small>mm</small></div>
+  <div class="facts"><span><b>${sel.n} użytków</b> (${sel.k} × ${sel.r}${sel.rot?', użytki obrócone':''})${sel===best?' – najwięcej w maszynie':''}</span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span><span>kierunek włókna dowolny</span></div>
+  ${draw(sel,P)}${legend(true)}
+  <div class="calc">${calcLines(sel,P)}</div>
+  </section><section class="card"><h2>Liczba użytków</h2>
+  <table class="stack"><thead><tr><th>Użytki</th><th>Układ</th><th>Min. arkusz</th><th>Wykorzystanie</th></tr></thead><tbody>${rowsH}</tbody></table>
+  </section>`;
+}
+
+function render(){
+  const P={};for(const k of ['w','h','s','f','g','b','ms','ml'])P[k]=+st[k]||0;
+  const out=$('out');
+  if(P.w<=0||P.h<=0){out.innerHTML='<p class="warn">Podaj format strony.</p>';return}
+  if(st.mode==='ak')out.innerHTML=cardAk(akcydens(P),P);
+  else out.innerHTML=card('Oprawa zeszytowa',signature(P,'zesz'),'zesz',P)+card('Oprawa klejona',signature(P,'klej'),'klej',P);
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+}
+
+function sync(){
+  for(const k of ['w','h','s','f','g','b','ms','ml'])$(k).value=st[k];
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===st.mode);
+  for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.w===+st.w&&+b.dataset.h===+st.h);
+}
+
+$('presets').innerHTML=PRE.map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');
+$('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.w=+b.dataset.w;st.h=+b.dataset.h;pick={zesz:null,klej:null,ak:null};sync();render()});
+$('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;sync();render()});
+for(const k of ['w','h','s','f','g','b','ms','ml'])$(k).addEventListener('input',()=>{st[k]=$(k).value;pick={zesz:null,klej:null,ak:null};sync();render()});
+$('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,mode:st.mode};sync();render()});
+$('out').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(!tr)return;pick[tr.dataset.k]=+tr.dataset.p;render()});
+sync();render();
+}
+</script>
+</body>
+</html>
