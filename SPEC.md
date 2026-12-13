@@ -49,8 +49,10 @@ i wybiera ten, który daje mniejszy arkusz mieszczący się w maszynie:
 |---|---|
 | 4 | 2 × 1 |
 | 8 | 2 × 2 |
+| 12 | 2 × 3 |
 | 16 | 4 × 2, **2 × 4** |
-| 32 | 4 × 4 |
+| 24 (2 składki po 12) | 4 × 3, 2 × 6 |
+| 32 | 4 × 4 (innych układów się nie stosuje – nieefektywne) |
 | 64 | 8 × 4, 4 × 8 |
 
 Przykład wariantu 2 × 4: strona 297 × 210 (oprawa wzdłuż krótszego boku),
@@ -234,5 +236,9 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 - 2026-12-13: zbudowana F1 – `index.html` (jeden plik, działa w przeglądarce offline).
 - 2026-12-13: kierunek oprawy wynika z kolejności wymiarów (szer. × wys., grzbiet wzdłuż wysokości).
 - 2026-12-13: dodany wariant ułożenia składki 2 × 4 (i 4 × 8).
+- 2026-12-13: dodane składki 12 i 24 (2 × 12), np. dla formatu 210 × 210
+  (optimum 24: zeszytowa 664 × 852, klejona 664 × 860).
+- Do potwierdzenia: czy układ 4 × 8 (składka 64 dla formatów poziomych) jest
+  stosowany; czy arkusz 64 to dwie składki 32 rozcinane przed falcowaniem.
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).

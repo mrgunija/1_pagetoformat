@@ -108,7 +108,7 @@ const $=id=>document.getElementById(id);
 const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,mode:'sk'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
-const LAY=[[[2,1]],[[2,2]],[[4,2],[2,4]],[[4,4]],[[8,4],[4,8]]];
+const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
 const KEY='minarkusz.v1';
 const fx=n=>(Math.round(n*10)/10).toString().replace('.',',');
 let st={...DEF}, pick={zesz:null,klej:null,ak:null};
@@ -193,7 +193,7 @@ function draw(o,P){
       const sa=i%2===0?cols[i]+o.W:cols[i]-o.f, fm=map(sa,rows[j],o.f,o.H);
       g+=`<rect x="${fm.x}" y="${fm.y}" width="${fm.w}" height="${fm.h}" fill="var(--frez)"/>`;
     }
-    if(!ak){ // główka: rzędy parami główka do główki
+    if(!ak&&o.r%2===0){ // główka: rzędy parami główka do główki
       const headEnd=j%2===0, hb=headEnd?rows[j]+o.H-3:rows[j], hm=map(cols[i]+6,hb,o.W-12,3);
       g+=`<rect x="${hm.x}" y="${hm.y}" width="${hm.w}" height="${hm.h}" fill="var(--blueInk)" opacity=".55"/>`;
     }
@@ -220,10 +220,10 @@ function card(title,list,key,P){
   let sel=list.find(o=>o.pages===pick[key])||best;
   if(!sel)return `<section class="card"><h2>${title}</h2><p class="warn">Żadna składka nie mieści się w maszynie ${P.ms} × ${P.ml} mm.</p></section>`;
   const sh=sel.sh, isBest=sel===best;
-  const rowsH=list.map(o=>`<tr data-k="${key}" data-p="${o.pages}" class="${o===sel?'sel':''}"><td>${o.pages} str.${o===best?' ★':''}</td><td>${o.k} × ${o.r}</td><td class="num">${fx(o.sh.Y)} × ${fx(o.sh.X)}</td><td>${fx(grainSide(o))}</td><td>${o.sh.fits?'<span class="okc">tak</span>':'<span class="warn">nie</span>'}</td></tr>`).join('');
+  const rowsH=list.map(o=>`<tr data-k="${key}" data-p="${o.pages}" class="${o===sel?'sel':''}"><td>${o.pages} str.${o.pages===24?' (2 × 12)':''}${o===best?' ★':''}</td><td>${o.k} × ${o.r}</td><td class="num">${fx(o.sh.Y)} × ${fx(o.sh.X)}</td><td>${fx(grainSide(o))}</td><td>${o.sh.fits?'<span class="okc">tak</span>':'<span class="warn">nie</span>'}</td></tr>`).join('');
   return `<section class="card"><h2>${title}</h2>
   <div class="big">${fx(sh.Y)} × ${fx(sh.X)} <small>mm</small></div>
-  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b> (${sel.k} × ${sel.r})${isBest?' – optimum':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
+  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${sel.pages===24?' = 2 składki po 12':''} (${sel.k} × ${sel.r})${isBest?' – optimum':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
   ${draw(sel,P)}${legend(false)}
   <div class="calc">${calcLines(sel,P)}</div>
   <table class="stack"><thead><tr><th>Składka</th><th>Układ szer. × wys.</th><th>Min. arkusz</th><th>Włókno wzdłuż</th><th>W maszynie</th></tr></thead><tbody>${rowsH}</tbody></table>
