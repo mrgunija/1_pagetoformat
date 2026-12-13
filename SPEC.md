@@ -205,7 +205,7 @@ Wartości optymalne (domyślne, do zmiany w programie):
 | Przód strony – klejona (spad) | 3 mm | **8 mm** na stronę (między rozkładówkami 16) |
 | Przód – zeszytowa | 3 mm | margines **5 mm** + **przefalc 10 mm** (min. 8–9) |
 | Wycinka główek (łącznie) | 6 mm | **8 mm** |
-| Margines krótszych boków arkusza | 3 mm | 5 mm *(założenie – do potwierdzenia)* |
+| Brzeg arkusza przy główkach/stopkach skrajnych stron | 3 mm (margines maszyny) | **połowa wycinki główek = 4 mm** (składka po złożeniu równa) |
 | Łapki (długie boki) | 2 × 11 mm | **2 × 13 mm** |
 
 **Przefalc (oprawa zeszytowa)** – różnica marginesu brutto przodu pierwszej i ostatniej
@@ -227,10 +227,13 @@ Przykład potwierdzony (2026-12-13): 210 × 297, składka 16 (4 × 2):
 arkusze cząstkowe po rozcięciu obraca się tak, by tył składki był po stronie
 większego marginesu papieru. Np. 165 × 235, składka 32: 4 × 165 + 26 + 2 × 13 = **712 × 974**.
 Przy 2 stronach po szerokości – krawędzie nierówne: 13 i 13 + 10 (np. 297 × 210 →
-**630 × 874**, potwierdzone).
+**630 × 872**; potwierdzone, po zmianie brzegów przy główkach na 4 mm).
 
-Do ustalenia: margines optymalny na krótszych bokach arkusza przy krawędziach
-główek (obecnie 5 mm); wartości optymalne dla akcydensu.
+Brzegi arkusza w wariancie optymalnym wynikają z zasad wycinek (przód klejonej 8 mm,
+przód zeszytowej 5 mm, główki 4 mm), nie mniej niż minimalny margines maszyny 3 mm.
+Przykład (2026-12-13): 295 × 205 – po wysokości 4 × 205 + 3 × 8 + 2 × 4 = **852**.
+
+Do ustalenia: wartości optymalne dla akcydensu.
 
 ### F3 – Kontrola zbyt dużego arkusza *(etap 3)*
 Czy posiadany papier nie jest **za duży** dla danej produkcji: zbyt duże wycinki /
@@ -277,5 +280,6 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
   „Do rozważenia: składka 16 → …” (i odwrotnie). Wynik 210 × 210 potwierdzony.
 - 2026-12-13: F2 – arkusz optymalny (klejona: spad 8 mm; zeszytowa: przefalc 10 mm; główki 8 mm).
 - 2026-12-13: F2 – łapki w arkuszu optymalnym 2 × 13 mm (minimalny bez zmian: 2 × 11).
+- 2026-12-13: F2 – brzeg przy główkach = połowa wycinki główek (4 mm), bez osobnego marginesu 5 mm.
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).

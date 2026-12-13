@@ -105,7 +105,6 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div><label for="mz">Margines przodu – zeszytowa</label><input class="sm" id="mz" type="number" min="0" step="0.5" value="5"><small>zewnętrzne krawędzie</small></div>
 <div><label for="pf">Przefalc – zeszytowa</label><input class="sm" id="pf" type="number" min="0" step="0.5" value="10"><small>min. 8–9 mm</small></div>
 <div><label for="go">Łapki – długie boki</label><input class="sm" id="go" type="number" min="0" step="0.5" value="13"><small>chwyt + strona przeciwna, każde</small></div>
-<div><label for="bo">Margines krótszych boków</label><input class="sm" id="bo" type="number" min="0" step="0.5" value="5"><small>każdy</small></div>
 <div style="align-self:center"><button id="reset" type="button">Przywróć domyślne</button></div>
 </div>
 </details>
@@ -119,8 +118,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','bo','go'];
-const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,bo:5,go:13,mode:'sk',lvl:'min'};
+const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','go'];
+const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,mode:'sk',lvl:'min'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
 const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
@@ -166,7 +165,7 @@ const better=(o,b)=>!b||(o.sh.fits&&!b.sh.fits)||(o.sh.fits===b.sh.fits&&o.sh.ar
 /* Martwe pole (g) leży wzdłuż dłuższych boków arkusza: oś, do której jest dodawane, daje krótszy bok. */
 function build(P,kind,lvl,k,r,W,H){
   let best=null;
-  const opt=lvl==='opt'&&kind!=='ak', side=opt?P.bo:P.b, g=opt?P.go:P.g;
+  const opt=lvl==='opt'&&kind!=='ak', side=P.b, g=opt?P.go:P.g; // brzegi krótszych boków: z zasad wycinek, min. margines maszyny
   for(const across of ['A','B']){
     const mA=across==='A'?g:side, mB=across==='B'?g:side;
     const A=axisA(P,kind,lvl,k,W,mA,across==='A'), B=axisB(P,kind,lvl,r,H,mB,across==='B');
