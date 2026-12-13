@@ -41,6 +41,23 @@ Liczone są strony na **jednej stronie arkusza**:
 
 Kolumny biegną w kierunku szerokości strony, rzędy w kierunku wysokości (grzbietu).
 
+Składka może mieć kilka wariantów ułożenia (k stron wzdłuż szerokości – przez
+grzbiet, × r stron wzdłuż wysokości – główkami). Program liczy każdy wariant
+i wybiera ten, który daje mniejszy arkusz mieszczący się w maszynie:
+
+| Składka | Warianty k × r |
+|---|---|
+| 4 | 2 × 1 |
+| 8 | 2 × 2 |
+| 16 | 4 × 2, **2 × 4** |
+| 32 | 4 × 4 |
+| 64 | 8 × 4, 4 × 8 |
+
+Przykład wariantu 2 × 4: strona 297 × 210 (oprawa wzdłuż krótszego boku),
+składka 16 – zeszytowa **616 × 864**, klejona **620 × 864**
+(4 × 210 + 3 × 6 + 2 × 3 = 864; 2 × 297 [+ 2 × 2 frez] + 2 × 11 = 616 [620]).
+Potwierdzone przez zamawiającego 2026-12-13.
+
 ### Akcydens – użytki
 Dowolna siatka kolumny × rzędy dla zadanej liczby użytków. Program wybiera
 siatkę dającą najmniejszy arkusz mieszczący się w maszynie.
@@ -212,5 +229,6 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 
 - 2026-12-13: zbudowana F1 – `index.html` (jeden plik, działa w przeglądarce offline).
 - 2026-12-13: kierunek oprawy wynika z kolejności wymiarów (szer. × wys., grzbiet wzdłuż wysokości).
+- 2026-12-13: dodany wariant ułożenia składki 2 × 4 (i 4 × 8).
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).

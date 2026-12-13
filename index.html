@@ -107,7 +107,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 const $=id=>document.getElementById(id);
 const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,mode:'sk'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
-const LAY=[[2,1],[2,2],[4,2],[4,4],[8,4]];
+/* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
+const LAY=[[[2,1]],[[2,2]],[[4,2],[2,4]],[[4,4]],[[8,4],[4,8]]];
 const KEY='minarkusz.v1';
 const fx=n=>(Math.round(n*10)/10).toString().replace('.',',');
 let st={...DEF}, pick={zesz:null,klej:null,ak:null};
@@ -129,11 +130,11 @@ function sheet(A,B,P){
 
 function signature(P,bind){
   const f=bind==='klej'?P.f:0, s=P.s, W=P.w, H=P.h;
-  return LAY.map(([k,r])=>{
+  return LAY.map(vs=>vs.map(([k,r])=>{
     const A=k*W+(k/2)*2*f+(k/2-1)*2*s, B=r*H+(r-1)*2*s;
     const sh=sheet(A,B,P);
     return {k,r,pages:k*r*2,perSide:k*r,A,B,sh,f,W,H,bind,util:k*r*W*H/sh.area};
-  });
+  }).sort((p,q)=>(q.sh.fits-p.sh.fits)||(p.sh.area-q.sh.area))[0]);
 }
 
 function akcydens(P){
@@ -225,7 +226,7 @@ function card(title,list,key,P){
   <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b> (${sel.k} × ${sel.r})${isBest?' – optimum':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
   ${draw(sel,P)}${legend(false)}
   <div class="calc">${calcLines(sel,P)}</div>
-  <table class="stack"><thead><tr><th>Składka</th><th>Układ</th><th>Min. arkusz</th><th>Włókno wzdłuż</th><th>W maszynie</th></tr></thead><tbody>${rowsH}</tbody></table>
+  <table class="stack"><thead><tr><th>Składka</th><th>Układ szer. × wys.</th><th>Min. arkusz</th><th>Włókno wzdłuż</th><th>W maszynie</th></tr></thead><tbody>${rowsH}</tbody></table>
   </section>`;
 }
 
