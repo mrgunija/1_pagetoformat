@@ -153,30 +153,41 @@ Dla porównania:
 - sposób druku (odwracanie),
 - narastanie w zeszytach, zakładka dla zbieraczko-szywarki.
 
-## 12. Pomysły na później (etap 2)
+## 11. Plan funkcji (kolejność ważności)
 
-### 12.1 Sprawdzenie konkretnego arkusza (papier resztkowy)
+### F1 – Minimalny arkusz *(etap 1 – budowany teraz)*
+Funkcja podstawowa: minimalny format arkusza dla danej produkcji, wg p. 1–9.
+
+### F2 – Arkusz optymalny (komfortowy) *(etap 2)*
+Oprócz arkusza minimalnego (technicznie wykonalne, ale na granicy – praca
+wolniejsza, trudniejsza) program podaje arkusz, na którym produkcja wykona
+zlecenie **płynnie, z założoną wydajnością**. Przydatne do zamówienia formatu
+w papierni.
+
+Do ustalenia: wartości „komfortowe” wycinków i marginesów (minimum vs komfort).
+
+### F3 – Kontrola zbyt dużego arkusza *(etap 3)*
+Czy posiadany papier nie jest **za duży** dla danej produkcji: zbyt duże wycinki /
+odpady przekraczają ograniczenia sprzętu i automatyzacja procesu nie może być
+zachowana. Wtedy program informuje, że arkusz wymaga **przycięcia (oczyszczenia)
+do mniejszego formatu**, i podaje ten format.
+
+Do ustalenia: ograniczenia sprzętu (np. maks. odpad / wycinek na boku, formaty
+falcerek, przekrawacza).
+
+### Sprawdzanie papieru resztkowego (łączy F2 i F3)
 Produkcja często pracuje na papierach resztkowych. Użytkownik wpisuje wymiar
 posiadanego arkusza (i kierunek włókna), a program odpowiada:
 
 - czy praca się mieści, a jeśli tak – jaka największa składka / ile użytków,
 - czy kierunek włókna jest zgodny z grzbietem,
 - ile zostaje zapasu na każdym boku,
-- na jakim poziomie się mieści: minimum czy komfort (p. 12.2).
+- na jakim poziomie: minimum / komfort (F2) / za duży – do przycięcia (F3).
 
-### 12.2 Arkusz „komfortowy” obok minimalnego
-Oprócz arkusza **minimalnego** (technicznie wykonalne, ale na granicy – praca
-wolniejsza, trudniejsza) program podaje arkusz **komfortowy**: taki, na którym
-produkcja wykona zlecenie płynnie, z założoną wydajnością. Przydatne do
-zamówienia formatu w papierni.
-
-Do ustalenia: jakie naddatki (wycinki, marginesy, inne) odróżniają poziom
-komfortowy od minimalnego.
-
-## 11. Decyzje i stan prac
+## 12. Decyzje i stan prac
 
 - 2026-12-13: wyniki dla oprawy zeszytowej i klejonej pokazywane obok siebie.
 - 2026-12-13: wzory potwierdzone na przykładach 165 × 235 i 226 × 326.
-- 2026-12-13: zapisane pomysły na etap 2 (p. 12): sprawdzanie arkusza resztkowego, arkusz komfortowy.
+- 2026-12-13: plan funkcji F1–F3 (p. 11); F1 – minimalny arkusz – ma pierwszeństwo.
 
 Następny krok: budowa programu (jeden plik HTML, działający w przeglądarce, offline).
