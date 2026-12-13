@@ -222,9 +222,15 @@ Przykład potwierdzony (2026-12-13): 210 × 297, składka 16 (4 × 2):
 
 (łapki 13 mm w arkuszu optymalnym – ustalone 2026-12-13 po przykładzie; pierwotnie liczone z 11 mm → 624)
 
-Do ustalenia: przefalc, gdy przód strony wypada przy łapkach (11 mm) – czy łapki
-liczą się do marginesu przodu (wtedy rozcinka 2 × (13 + 10) = 46 mm); wartości
-optymalne dla akcydensu.
+**Przód strony przy łapkach** (zeszytowa, ≥ 4 strony po szerokości): arkusz
+„na równo” – równe rozcinki, bez przefalcu (rozcinka = 2 × 13, krawędzie 13 mm);
+arkusze cząstkowe po rozcięciu obraca się tak, by tył składki był po stronie
+większego marginesu papieru. Np. 165 × 235, składka 32: 4 × 165 + 26 + 2 × 13 = **712 × 974**.
+Przy 2 stronach po szerokości – krawędzie nierówne: 13 i 13 + 10 (np. 297 × 210 →
+**630 × 874**, potwierdzone).
+
+Do ustalenia: margines optymalny na krótszych bokach arkusza przy krawędziach
+główek (obecnie 5 mm); wartości optymalne dla akcydensu.
 
 ### F3 – Kontrola zbyt dużego arkusza *(etap 3)*
 Czy posiadany papier nie jest **za duży** dla danej produkcji: zbyt duże wycinki /

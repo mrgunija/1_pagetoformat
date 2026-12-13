@@ -138,6 +138,7 @@ function axisA(P,kind,lvl,k,W,mA,acr){
   let e1,e2,face,cut;
   if(!opt){e1=e2=Math.max(P.s,mA);face=cut=2*P.s}
   else if(kind==='klej'){e1=e2=Math.max(P.so,mA);face=cut=2*P.so}
+  else if(acr&&k>2){e1=e2=Math.max(P.mz,mA);face=cut=2*e1} // zeszytowa, przód przy łapkach: arkusz „na równo” (bez przefalcu)
   else{e1=Math.max(P.mz,mA);e2=k===2?e1+P.pf:e1;face=2*(e1+P.pf);cut=2*e1} // zeszytowa: przefalc
   const lab=v=>v===mA?(acr?'łapki':'margines'):(kind==='zesz'&&opt?'margines':'spad');
   S.push({t:'e',v:e1,l:lab(e1)});
@@ -171,7 +172,7 @@ function build(P,kind,lvl,k,r,W,H){
     const A=axisA(P,kind,lvl,k,W,mA,across==='A'), B=axisB(P,kind,lvl,r,H,mB,across==='B');
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
     const o={k,r,W,H,kind,lvl,A,B,tA,tB,pages:k*r*2,
-      pf:kind==='zesz'&&lvl==='opt'?P.pf:0,
+      pf:kind==='zesz'&&lvl==='opt'?(across==='A'&&k>2?-1:P.pf):0,
       sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g}};
     o.util=k*r*W*H/o.sh.area;
     if(better(o,best))best=o;
@@ -268,7 +269,7 @@ function card(title,key,P){
   return `<section class="card"><h2>${title}</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${dim(oth)} mm</b>${oth.sh.fits?'':' (nie mieści się w maszynie)'}</div>
-  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${note(sel.pages)} (${sel.k} × ${sel.r})${isBest?' – największa w maszynie':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span>${sel.pf?`<span>przefalc <b>${fx(sel.pf)} mm</b></span>`:''}<span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
+  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${note(sel.pages)} (${sel.k} × ${sel.r})${isBest?' – największa w maszynie':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span>${sel.pf>0?`<span>przefalc <b>${fx(sel.pf)} mm</b></span>`:sel.pf<0?'<span>arkusz <b>na równo</b> (przód przy łapkach, bez przefalcu)</span>':''}<span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
   ${alt?`<div class="alt">Do rozważenia: <button type="button" data-k="${key}" data-p="${alt.pages}">składka ${alt.pages} → ${dim(alt)} mm</button></div>`:''}
   ${draw(sel)}${legend(false,sel.pages===64)}
   <div class="calc">${calcLines(sel)}</div>
