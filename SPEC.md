@@ -71,9 +71,19 @@ na zewnętrznej krawędzi układu.
 Sposób druku (z dwóch form / na odwracanie) i liczba arkuszy na nakład
 **nie są uwzględniane** (ewentualnie w przyszłości).
 
+### Kierunek oprawy
+- **pionowa** (domyślnie) – grzbiet wzdłuż **dłuższego** boku strony,
+- **pozioma (album)** – grzbiet wzdłuż **krótszego** boku strony; rozkładówki
+  są szerokie, a włókno biegnie wzdłuż krótszego boku strony.
+
+W obliczeniach H oznacza zawsze bok strony wzdłuż grzbietu, W – drugi bok.
+Przykład: 165 × 235 album – zeszytowa 700 × 952, klejona 700 × 960 (składka 32),
+włókno wzdłuż boku 700.
+
 ## 6. Kierunek włókna
 
-Włókno musi biec **równolegle do grzbietu**, czyli wzdłuż wysokości strony.
+Włókno musi biec **równolegle do grzbietu** (przy oprawie pionowej wzdłuż
+dłuższego boku strony, przy poziomej – wzdłuż krótszego).
 Program w wyniku zawsze podaje, wzdłuż którego boku arkusza ma biec włókno.
 Dla akcydensu kierunek włókna nie jest pilnowany.
 
@@ -199,5 +209,6 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 - 2026-12-13: plan funkcji F1–F3 (p. 11); F1 – minimalny arkusz – ma pierwszeństwo.
 
 - 2026-12-13: zbudowana F1 – `index.html` (jeden plik, działa w przeglądarce offline).
+- 2026-12-13: dodany wybór kierunku oprawy – pionowa / pozioma (album).
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).

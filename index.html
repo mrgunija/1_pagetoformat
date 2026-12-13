@@ -83,6 +83,10 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <label>Rodzaj pracy</label>
 <div class="seg" id="mode"><button data-m="sk" aria-pressed="true">Składki (zeszyt + klejona)</button><button data-m="ak" aria-pressed="false">Akcydens</button></div>
 </div>
+<div id="spineBox">
+<label>Grzbiet (oprawa) wzdłuż boku strony</label>
+<div class="seg" id="spine"><button data-s="long" aria-pressed="true">dłuższego – pionowa</button><button data-s="short" aria-pressed="false">krótszego – pozioma (album)</button></div>
+</div>
 <details id="adv">
 <summary>Parametry technologiczne</summary>
 <div class="params">
@@ -105,7 +109,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,mode:'sk'};
+const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,mode:'sk',spine:'long'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[125,195],[135,205]];
 const LAY=[[2,1],[2,2],[4,2],[4,4],[8,4]];
 const KEY='minarkusz.v1';
@@ -222,7 +226,7 @@ function card(title,list,key,P){
   const rowsH=list.map(o=>`<tr data-k="${key}" data-p="${o.pages}" class="${o===sel?'sel':''}"><td>${o.pages} str.${o===best?' ★':''}</td><td>${o.k} × ${o.r}</td><td class="num">${fx(o.sh.Y)} × ${fx(o.sh.X)}</td><td>${fx(grainSide(o))}</td><td>${o.sh.fits?'<span class="okc">tak</span>':'<span class="warn">nie</span>'}</td></tr>`).join('');
   return `<section class="card"><h2>${title}</h2>
   <div class="big">${fx(sh.Y)} × ${fx(sh.X)} <small>mm</small></div>
-  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b> (${sel.k} × ${sel.r})${isBest?' – optimum':''}</span><span>włókno wzdłuż boku <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
+  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b> (${sel.k} × ${sel.r})${isBest?' – optimum':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
   ${draw(sel,P)}${legend(false)}
   <div class="calc">${calcLines(sel,P)}</div>
   <table class="stack"><thead><tr><th>Składka</th><th>Układ</th><th>Min. arkusz</th><th>Włókno wzdłuż</th><th>W maszynie</th></tr></thead><tbody>${rowsH}</tbody></table>
@@ -247,19 +251,27 @@ function render(){
   const P={};for(const k of ['w','h','s','f','g','b','ms','ml'])P[k]=+st[k]||0;
   const out=$('out');
   if(P.w<=0||P.h<=0){out.innerHTML='<p class="warn">Podaj format strony.</p>';return}
-  if(st.mode==='ak')out.innerHTML=cardAk(akcydens(P),P);
-  else out.innerHTML=card('Oprawa zeszytowa',signature(P,'zesz'),'zesz',P)+card('Oprawa klejona',signature(P,'klej'),'klej',P);
-  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
+  if(st.mode==='ak'){out.innerHTML=cardAk(akcydens(P),P);return save()}
+  // składki: H = bok wzdłuż grzbietu
+  const lo=Math.max(P.w,P.h), sh=Math.min(P.w,P.h);
+  if(st.spine==='short'){P.h=sh;P.w=lo}else{P.h=lo;P.w=sh}
+  P.spineTxt=`grzbiet wzdłuż boku strony <b>${fx(P.h)}</b>${st.spine==='short'?' (oprawa pozioma)':''}`;
+  out.innerHTML=card('Oprawa zeszytowa',signature(P,'zesz'),'zesz',P)+card('Oprawa klejona',signature(P,'klej'),'klej',P);
+  save();
 }
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
 function sync(){
   for(const k of ['w','h','s','f','g','b','ms','ml'])$(k).value=st[k];
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===st.mode);
+  for(const b of $('spine').children)b.setAttribute('aria-pressed',b.dataset.s===st.spine);
+  $('spineBox').hidden=st.mode==='ak';
   for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.w===+st.w&&+b.dataset.h===+st.h);
 }
 
 $('presets').innerHTML=PRE.map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.w=+b.dataset.w;st.h=+b.dataset.h;pick={zesz:null,klej:null,ak:null};sync();render()});
+$('spine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.spine=b.dataset.s;pick={zesz:null,klej:null,ak:null};sync();render()});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;sync();render()});
 for(const k of ['w','h','s','f','g','b','ms','ml'])$(k).addEventListener('input',()=>{st[k]=$(k).value;pick={zesz:null,klej:null,ak:null};sync();render()});
 $('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,mode:st.mode};sync();render()});
