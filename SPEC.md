@@ -206,7 +206,7 @@ Wartości optymalne (domyślne, do zmiany w programie):
 | Przód – zeszytowa | 3 mm | margines **5 mm** + **przefalc 10 mm** (min. 8–9) |
 | Wycinka główek (łącznie) | 6 mm | **8 mm** |
 | Margines krótszych boków arkusza | 3 mm | 5 mm *(założenie – do potwierdzenia)* |
-| Łapki (długie boki) | 2 × 11 mm | 2 × 11 mm |
+| Łapki (długie boki) | 2 × 11 mm | **2 × 13 mm** |
 
 **Przefalc (oprawa zeszytowa)** – różnica marginesu brutto przodu pierwszej i ostatniej
 strony składki; po złamaniu jedna połowa składki jest dłuższa o przefalc.
@@ -217,11 +217,13 @@ i margines + przefalc.
 
 Przykład potwierdzony (2026-12-13): 210 × 297, składka 16 (4 × 2):
 
-- klejona: 4 × 210 + 2 × 4 frez + 4 × 8 spad = **880**; 2 × 297 + 8 + 2 × 11 = **624** → **624 × 880**
-- zeszytowa: 4 × 210 + 30 rozcinka + 2 × 5 margines = **880**; 624 → **624 × 880**, przefalc 10 mm
+- klejona: 4 × 210 + 2 × 4 frez + 4 × 8 spad = **880**; 2 × 297 + 8 + 2 × 13 = **628** → **628 × 880**
+- zeszytowa: 4 × 210 + 30 rozcinka + 2 × 5 margines = **880**; 628 → **628 × 880**, przefalc 10 mm
+
+(łapki 13 mm w arkuszu optymalnym – ustalone 2026-12-13 po przykładzie; pierwotnie liczone z 11 mm → 624)
 
 Do ustalenia: przefalc, gdy przód strony wypada przy łapkach (11 mm) – czy łapki
-liczą się do marginesu przodu (wtedy rozcinka 2 × (11 + 10) = 42 mm); wartości
+liczą się do marginesu przodu (wtedy rozcinka 2 × (13 + 10) = 46 mm); wartości
 optymalne dla akcydensu.
 
 ### F3 – Kontrola zbyt dużego arkusza *(etap 3)*
@@ -268,5 +270,6 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
   228 × 228). Program wskazuje największą składkę, a gdy jest nią 12/24, podpowiada
   „Do rozważenia: składka 16 → …” (i odwrotnie). Wynik 210 × 210 potwierdzony.
 - 2026-12-13: F2 – arkusz optymalny (klejona: spad 8 mm; zeszytowa: przefalc 10 mm; główki 8 mm).
+- 2026-12-13: F2 – łapki w arkuszu optymalnym 2 × 13 mm (minimalny bez zmian: 2 × 11).
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).
