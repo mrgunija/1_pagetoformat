@@ -72,7 +72,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 
 <section class="inputs"><div class="wrap">
 <div>
-<label for="w">Format netto strony (szer. × wys., mm)</label>
+<label for="w">Format netto strony (szer. × wys., mm) – grzbiet wzdłuż wysokości</label>
 <div class="fmt"><input id="w" type="number" min="10" max="1000" step="1" value="165" inputmode="decimal"><span>×</span><input id="h" type="number" min="10" max="1000" step="1" value="235" inputmode="decimal"></div>
 </div>
 <div>
@@ -82,10 +82,6 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div>
 <label>Rodzaj pracy</label>
 <div class="seg" id="mode"><button data-m="sk" aria-pressed="true">Składki (zeszyt + klejona)</button><button data-m="ak" aria-pressed="false">Akcydens</button></div>
-</div>
-<div id="spineBox">
-<label>Grzbiet (oprawa) wzdłuż boku strony</label>
-<div class="seg" id="spine"><button data-s="long" aria-pressed="true">dłuższego – pionowa</button><button data-s="short" aria-pressed="false">krótszego – pozioma (album)</button></div>
 </div>
 <details id="adv">
 <summary>Parametry technologiczne</summary>
@@ -109,8 +105,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,mode:'sk',spine:'long'};
-const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[125,195],[135,205]];
+const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,mode:'sk'};
+const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 const LAY=[[2,1],[2,2],[4,2],[4,4],[8,4]];
 const KEY='minarkusz.v1';
 const fx=n=>(Math.round(n*10)/10).toString().replace('.',',');
@@ -252,10 +248,8 @@ function render(){
   const out=$('out');
   if(P.w<=0||P.h<=0){out.innerHTML='<p class="warn">Podaj format strony.</p>';return}
   if(st.mode==='ak'){out.innerHTML=cardAk(akcydens(P),P);return save()}
-  // składki: H = bok wzdłuż grzbietu
-  const lo=Math.max(P.w,P.h), sh=Math.min(P.w,P.h);
-  if(st.spine==='short'){P.h=sh;P.w=lo}else{P.h=lo;P.w=sh}
-  P.spineTxt=`grzbiet wzdłuż boku strony <b>${fx(P.h)}</b>${st.spine==='short'?' (oprawa pozioma)':''}`;
+  // składki: grzbiet zawsze wzdłuż wysokości strony (druga liczba formatu)
+  P.spineTxt=`grzbiet wzdłuż boku strony <b>${fx(P.h)}</b>${P.h<P.w?' (oprawa wzdłuż krótszego boku)':''}`;
   out.innerHTML=card('Oprawa zeszytowa',signature(P,'zesz'),'zesz',P)+card('Oprawa klejona',signature(P,'klej'),'klej',P);
   save();
 }
@@ -264,14 +258,11 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function sync(){
   for(const k of ['w','h','s','f','g','b','ms','ml'])$(k).value=st[k];
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===st.mode);
-  for(const b of $('spine').children)b.setAttribute('aria-pressed',b.dataset.s===st.spine);
-  $('spineBox').hidden=st.mode==='ak';
   for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.w===+st.w&&+b.dataset.h===+st.h);
 }
 
 $('presets').innerHTML=PRE.map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.w=+b.dataset.w;st.h=+b.dataset.h;pick={zesz:null,klej:null,ak:null};sync();render()});
-$('spine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.spine=b.dataset.s;pick={zesz:null,klej:null,ak:null};sync();render()});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;sync();render()});
 for(const k of ['w','h','s','f','g','b','ms','ml'])$(k).addEventListener('input',()=>{st[k]=$(k).value;pick={zesz:null,klej:null,ak:null};sync();render()});
 $('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,mode:st.mode};sync();render()});
