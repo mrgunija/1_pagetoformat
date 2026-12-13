@@ -94,6 +94,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div class="params">
 <div><label for="s">Wycinka na stronę</label><input class="sm" id="s" type="number" min="0" step="0.5" value="3"><small>główka/stopka i przód; między stronami ×2</small></div>
 <div><label for="f">Frez na stronę</label><input class="sm" id="f" type="number" min="0" step="0.5" value="2"><small>tylko oprawa klejona; w rozkładówce ×2</small></div>
+<div><label for="ag">Wycinka – akcydens</label><input class="sm" id="ag" type="number" min="0" step="0.5" value="4"><small>łącznie między użytkami</small></div>
 <div><label for="g">Martwe pole długich boków</label><input class="sm" id="g" type="number" min="0" step="0.5" value="11"><small>chwyt + strona przeciwna, każde</small></div>
 <div><label for="b">Margines krótszych boków</label><input class="sm" id="b" type="number" min="0" step="0.5" value="3"><small>każdy</small></div>
 <div><label for="ms">Maszyna – krótszy bok</label><input class="sm" id="ms" type="number" min="100" step="1" value="720"></div>
@@ -104,6 +105,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div><label for="ho">Wycinka główek</label><input class="sm" id="ho" type="number" min="0" step="0.5" value="8"><small>łącznie między stronami</small></div>
 <div><label for="mz">Margines przodu – zeszytowa</label><input class="sm" id="mz" type="number" min="0" step="0.5" value="5"><small>zewnętrzne krawędzie</small></div>
 <div><label for="pf">Przefalc – zeszytowa</label><input class="sm" id="pf" type="number" min="0" step="0.5" value="10"><small>min. 8–9 mm</small></div>
+<div><label for="ao">Wycinka – akcydens</label><input class="sm" id="ao" type="number" min="0" step="0.5" value="6"><small>łącznie między użytkami</small></div>
 <div><label for="go">Łapki – długie boki</label><input class="sm" id="go" type="number" min="0" step="0.5" value="13"><small>chwyt + strona przeciwna, każde</small></div>
 <div style="align-self:center"><button id="reset" type="button">Przywróć domyślne</button></div>
 </div>
@@ -118,8 +120,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','go'];
-const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,mode:'sk',lvl:'min'};
+const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','go','ag','ao'];
+const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,ag:4,ao:6,mode:'sk',lvl:'min'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
 const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
@@ -135,7 +137,8 @@ try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 function axisA(P,kind,lvl,k,W,mA,acr){
   const f=kind==='klej'?P.f:0, opt=lvl==='opt'&&kind!=='ak', S=[];
   let e1,e2,face,cut;
-  if(!opt){e1=e2=Math.max(P.s,mA);face=cut=2*P.s}
+  if(kind==='ak'){const gp=lvl==='opt'?P.ao:P.ag;e1=e2=Math.max(gp/2,mA);face=cut=gp} // akcydens: wycinka między użytkami
+  else if(!opt){e1=e2=Math.max(P.s,mA);face=cut=2*P.s}
   else if(kind==='klej'){e1=e2=Math.max(P.so,mA);face=cut=2*P.so}
   else if(acr&&k>2){e1=e2=Math.max(P.mz,mA);face=cut=2*e1} // zeszytowa, przód przy łapkach: arkusz „na równo” (bez przefalcu)
   else{e1=Math.max(P.mz,mA);e2=k===2?e1+P.pf:e1;face=2*(e1+P.pf);cut=2*e1} // zeszytowa: przefalc
@@ -143,7 +146,7 @@ function axisA(P,kind,lvl,k,W,mA,acr){
   S.push({t:'e',v:e1,l:lab(e1)});
   for(let i=0;i<k;i++){
     S.push({t:'p',v:W}); if(i===k-1)break;
-    if(kind==='ak')S.push({t:'g',v:2*P.s,l:'wycinka'});
+    if(kind==='ak')S.push({t:'g',v:face,l:'wycinka'});
     else if(i%2===0)S.push({t:'s',v:2*f,l:'frez'});
     else if(k===8&&i===3)S.push({t:'c',v:cut,l:'rozcięcie'});
     else S.push({t:'g',v:face,l:'rozcinka'});
@@ -152,7 +155,7 @@ function axisA(P,kind,lvl,k,W,mA,acr){
   return S;
 }
 function axisB(P,kind,lvl,r,H,mB,acr){
-  const hg=(lvl==='opt'&&kind!=='ak')?P.ho:2*P.s, e=Math.max(hg/2,mB), S=[];
+  const hg=kind==='ak'?(lvl==='opt'?P.ao:P.ag):(lvl==='opt'?P.ho:2*P.s), e=Math.max(hg/2,mB), S=[];
   const l=e===mB?(acr?'łapki':'margines'):'spad';
   S.push({t:'e',v:e,l});
   for(let j=0;j<r;j++){S.push({t:'p',v:H}); if(j<r-1)S.push({t:r===8&&j===3?'c':'g',v:hg,l:r===8&&j===3?'rozcięcie':'wycinka'})}
@@ -165,7 +168,7 @@ const better=(o,b)=>!b||(o.sh.fits&&!b.sh.fits)||(o.sh.fits===b.sh.fits&&o.sh.ar
 /* Martwe pole (g) leży wzdłuż dłuższych boków arkusza: oś, do której jest dodawane, daje krótszy bok. */
 function build(P,kind,lvl,k,r,W,H){
   let best=null;
-  const opt=lvl==='opt'&&kind!=='ak', side=P.b, g=opt?P.go:P.g; // brzegi krótszych boków: z zasad wycinek, min. margines maszyny
+  const opt=lvl==='opt', side=P.b, g=opt?P.go:P.g; // brzegi krótszych boków: z zasad wycinek, min. margines maszyny
   for(const across of ['A','B']){
     const mA=across==='A'?g:side, mB=across==='B'?g:side;
     const A=axisA(P,kind,lvl,k,W,mA,across==='A'), B=axisB(P,kind,lvl,r,H,mB,across==='B');
@@ -183,12 +186,12 @@ function signature(P,kind,lvl){
   return LAY.map(vs=>vs.map(([k,r])=>build(P,kind,lvl,k,r,P.w,P.h)).reduce((b,o)=>better(o,b)?o:b,null));
 }
 
-function akcydens(P){
+function akcydens(P,lvl){
   const best={};
   for(const [W,H,rot] of [[P.w,P.h,0],[P.h,P.w,1]]){
     for(let k=1;k<=20;k++)for(let r=1;r<=20;r++){
       if(Math.min(k*W,r*H)>P.ms||Math.max(k*W,r*H)>P.ml)continue;
-      const o=build(P,'ak','min',k,r,W,H); if(!o.sh.fits)continue;
+      const o=build(P,'ak',lvl,k,r,W,H); if(!o.sh.fits)continue;
       o.n=k*r; o.rot=rot; o.util=o.n*P.w*P.h/o.sh.area;
       if(!best[o.n]||o.sh.area<best[o.n].sh.area)best[o.n]=o;
     }
@@ -276,17 +279,21 @@ function card(title,key,P){
   </section>`;
 }
 
-function cardAk(list,P){
+function cardAk(P){
+  const L={min:akcydens(P,'min'),opt:akcydens(P,'opt')}, list=L[st.lvl], other=L[st.lvl==='opt'?'min':'opt'];
+  const byN=(l,n)=>l.find(o=>o.n===n);
   if(!list.length)return `<section class="card"><h2>Akcydens</h2><p class="warn">Użytek nie mieści się w maszynie ${P.ms} × ${P.ml} mm.</p></section>`;
   const best=list[0], sel=list.find(o=>o.n===pick.ak)||best;
-  const rowsH=list.slice(0,24).map(o=>`<tr data-k="ak" data-p="${o.n}" class="${o===sel?'sel':''}"><td>${o.n}${o===best?' ★':''}</td><td>${o.k} × ${o.r}${o.rot?' (obrócone)':''}</td><td class="num">${dim(o)}</td><td>${Math.round(o.util*100)}%</td></tr>`).join('');
+  const rowsH=list.slice(0,24).map(o=>`<tr data-k="ak" data-p="${o.n}" class="${o===sel?'sel':''}"><td>${o.n}${o===best?' ★':''}</td><td>${o.k} × ${o.r}${o.rot?' (obrócone)':''}</td><td class="num">${byN(L.min,o.n)?dim(byN(L.min,o.n)):'–'}</td><td class="num">${byN(L.opt,o.n)?dim(byN(L.opt,o.n)):'–'}</td><td>${Math.round(o.util*100)}%</td></tr>`).join('');
+  const oth=byN(other,sel.n), opt=st.lvl==='opt';
   return `<section class="card"><h2>Akcydens – bez oprawy</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
-  <div class="facts"><span><b>${sel.n} użytków</b> (${sel.k} × ${sel.r}${sel.rot?', użytki obrócone':''})${sel===best?' – najwięcej w maszynie':''}</span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span><span>kierunek włókna dowolny</span><span>arkusz minimalny (optymalny – do ustalenia)</span></div>
+  <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${oth?dim(oth)+' mm':'nie mieści się w maszynie'}</b></div>
+  <div class="facts"><span><b>${sel.n} użytków</b> (${sel.k} × ${sel.r}${sel.rot?', użytki obrócone':''})${sel===best?' – najwięcej w maszynie':''}</span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span><span>kierunek włókna dowolny</span></div>
   ${draw(sel)}${legend(true)}
   <div class="calc">${calcLines(sel)}</div>
   </section><section class="card"><h2>Liczba użytków</h2>
-  <table class="stack"><thead><tr><th>Użytki</th><th>Układ</th><th>Min. arkusz</th><th>Wykorzystanie</th></tr></thead><tbody>${rowsH}</tbody></table>
+  <table class="stack"><thead><tr><th>Użytki</th><th>Układ</th><th>Minimalny</th><th>Optymalny</th><th>Wykorzystanie</th></tr></thead><tbody>${rowsH}</tbody></table>
   </section>`;
 }
 
@@ -294,7 +301,7 @@ function render(){
   const P={};for(const k of NUM)P[k]=+st[k]||0;
   const out=$('out');
   if(P.w<=0||P.h<=0){out.innerHTML='<p class="warn">Podaj format strony.</p>';return}
-  if(st.mode==='ak'){out.innerHTML=cardAk(akcydens(P),P);return save()}
+  if(st.mode==='ak'){out.innerHTML=cardAk(P);return save()}
   // składki: grzbiet zawsze wzdłuż wysokości strony (druga liczba formatu)
   P.spineTxt=`grzbiet wzdłuż boku strony <b>${fx(P.h)}</b>${P.h<P.w?' (oprawa wzdłuż krótszego boku)':''}`;
   out.innerHTML=card('Oprawa zeszytowa','zesz',P)+card('Oprawa klejona','klej',P);
@@ -306,7 +313,6 @@ function sync(){
   for(const k of NUM)$(k).value=st[k];
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===st.mode);
   for(const b of $('lvl').children)b.setAttribute('aria-pressed',b.dataset.l===st.lvl);
-  $('lvlBox').hidden=st.mode==='ak';
   for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.w===+st.w&&+b.dataset.h===+st.h);
 }
 const clearPick=()=>{pick={zesz:null,klej:null,ak:null}};

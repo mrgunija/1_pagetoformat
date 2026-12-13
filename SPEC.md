@@ -77,7 +77,7 @@ siatkę dającą najmniejszy arkusz mieszczący się w maszynie.
 | Główka / stopka strony | min. 3 mm | 6 mm |
 | Przód (krawędź boczna) strony | 3 mm | 6 mm |
 | Zewnętrzne krawędzie układu | spad mieści się w marginesie maszyny – **nie dodaje się go osobno** | – |
-| Akcydens – każda krawędź użytku | 3 mm | 6 mm |
+| Akcydens – między użytkami | – | 4 mm (optymalnie 6 mm) |
 
 ## 5. Maszyna drukarska
 
@@ -233,7 +233,16 @@ Brzegi arkusza w wariancie optymalnym wynikają z zasad wycinek (przód klejonej
 przód zeszytowej 5 mm, główki 4 mm), nie mniej niż minimalny margines maszyny 3 mm.
 Przykład (2026-12-13): 295 × 205 – po wysokości 4 × 205 + 3 × 8 + 2 × 4 = **852**.
 
-Do ustalenia: wartości optymalne dla akcydensu.
+**Akcydens** (ustalone 2026-12-13):
+
+| | Minimalnie | Optymalnie |
+|---|---|---|
+| Wycinka między użytkami (łącznie) | **4 mm** | **6 mm** |
+| Łapki (długie boki) | 2 × 11 mm | 2 × 13 mm *(jak dla składek – do potwierdzenia)* |
+| Boki arkusza | 2 × 3 mm | 2 × 3 mm |
+
+Przykład: 226 × 326, 9 użytków (3 × 3) – minimalny 3 × 226 + 2 × 4 + 2 × 11 = **708** ×
+3 × 326 + 2 × 4 + 2 × 3 = **992**; optymalny **716 × 996**.
 
 ### F3 – Kontrola zbyt dużego arkusza *(etap 3)*
 Czy posiadany papier nie jest **za duży** dla danej produkcji: zbyt duże wycinki /
@@ -281,5 +290,6 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 - 2026-12-13: F2 – arkusz optymalny (klejona: spad 8 mm; zeszytowa: przefalc 10 mm; główki 8 mm).
 - 2026-12-13: F2 – łapki w arkuszu optymalnym 2 × 13 mm (minimalny bez zmian: 2 × 11).
 - 2026-12-13: F2 – brzeg przy główkach = połowa wycinki główek (4 mm), bez osobnego marginesu 5 mm.
+- 2026-12-13: akcydens – wycinka 4 mm (minimalnie) / 6 mm (optymalnie).
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).
