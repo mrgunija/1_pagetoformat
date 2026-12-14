@@ -282,7 +282,7 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
   Program liczy arkusz dla największej składki mieszczącej się w maszynie; jeśli
   papier jest za gruby, informuje, na ile części arkusz jest rozcinany do falcowania
   (np. kreda 150 g, arkusz 16 → 2 × 8). Wymiar arkusza bez zmian *(założenie)*.
-  Arkusz 64 zawsze rozcinany (min. 2 × 32). Składka 12 przy limicie 8 – ostrzeżenie.
+  Arkusz 64 zawsze rozcinany (min. 2 × 32). Składka 12 jest **zawsze falcowana z 12** – niezależnie od gramatury (potwierdzone).
 
 ## 12. Decyzje i stan prac
 

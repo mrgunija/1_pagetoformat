@@ -141,8 +141,7 @@ function foldLimit(){
 }
 function fold(pages){
   const {lim,risky}=foldLimit(), unit=pages%12===0?12:Math.min(pages,32);
-  if(unit<=lim){const parts=pages/unit;return {parts,size:unit,ok:true,risky:risky&&unit===32}}
-  if(unit===12)return {bad:true,txt:`składka 12 za gruba do falcowania (maks. ${lim})`};
+  if(unit<=lim||unit===12){const parts=pages/unit;return {parts,size:unit,ok:true,risky:risky&&unit===32}} // 12-stkę falcuje się zawsze z 12
   return {parts:pages/lim,size:lim,ok:true,thick:true};
 }
 const foldTxt=(f,short)=>f.bad?(short?'za gruby':f.txt):f.parts>1?`${short?'':'arkusz rozcinany na '}${f.parts} × ${f.size}`:(short?'w całości':'cała składka');
