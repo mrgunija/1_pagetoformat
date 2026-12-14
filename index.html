@@ -95,6 +95,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div class="fmt"><input id="obj" type="number" min="4" step="2" value="160" inputmode="numeric" aria-label="Objętość środka (strony)"><span style="font:500 14px Inter">str.</span>
 <input id="tk" class="sm" type="number" min="0" step="0.001" placeholder="auto" aria-label="Grubość kartki (mm), puste = z gramatury"><span style="font:500 14px Inter">mm</span>
 <div class="seg" id="cov"><button data-c="4" aria-pressed="true">4 – pół formatu</button><button data-c="8" aria-pressed="false">8 – pełny format</button></div></div>
+<label style="margin-top:10px">Uszlachetnianie okładki</label>
+<div class="seg" id="fin"><button data-f="brak" aria-pressed="true">Brak</button><button data-f="uv" aria-pressed="false">Lakier UV całościowy</button><button data-f="folia" aria-pressed="false">Folia</button><button data-f="spot" aria-pressed="false">Folia + UV wybiórczy</button></div>
 </div>
 <div id="lvlBox">
 <label>Arkusz</label>
@@ -106,6 +108,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div><label for="s">Wycinka na stronę</label><input class="sm" id="s" type="number" min="0" step="0.5" value="3"><small>główka/stopka i przód; między stronami ×2</small></div>
 <div><label for="f">Frez na stronę</label><input class="sm" id="f" type="number" min="0" step="0.5" value="2"><small>tylko oprawa klejona; w rozkładówce ×2</small></div>
 <div><label for="ag">Wycinka – akcydens</label><input class="sm" id="ag" type="number" min="0" step="0.5" value="4"><small>łącznie między użytkami</small></div>
+<div><label for="ct">Okładka – góra arkusza</label><input class="sm" id="ct" type="number" min="0" step="0.5" value="3"><small>maszyna 5-kol. z obracaniem przez mierzycę (bez folii)</small></div>
 <div><label for="g">Martwe pole długich boków</label><input class="sm" id="g" type="number" min="0" step="0.5" value="11"><small>chwyt + strona przeciwna, każde</small></div>
 <div><label for="b">Margines krótszych boków</label><input class="sm" id="b" type="number" min="0" step="0.5" value="3"><small>każdy</small></div>
 <div><label for="ms">Maszyna – krótszy bok</label><input class="sm" id="ms" type="number" min="100" step="1" value="720"></div>
@@ -131,8 +134,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','go','ag','ao','gr','obj','tk'];
-const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:4,mode:'sk',lvl:'min'};
+const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','go','ag','ao','gr','obj','tk','ct'];
+const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:4,fin:'brak',ct:3,mode:'sk',lvl:'min'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
 const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
@@ -249,7 +252,8 @@ function draw(o){
   const map=(a,b,wa,wb)=>sh.across==='A'?{x:b,y:a,w:wb,h:wa}:{x:a,y:b,w:wa,h:wb};
   const top=rows[0], len=rows[rows.length-1]+o.H-rows[0];
   let g=`<rect x="0" y="0" width="${X}" height="${Y}" fill="var(--bg)" stroke="var(--pageLine)" stroke-width="1.5"/>`;
-  g+=`<rect x="0" y="0" width="${X}" height="${sh.g}" fill="var(--dead)"/><rect x="0" y="${Y-sh.g}" width="${X}" height="${sh.g}" fill="var(--dead)"/>`;
+  const gT=sh.gT??sh.g, gB=sh.gB??sh.g;
+  g+=`<rect x="0" y="0" width="${X}" height="${gT}" fill="var(--dead)"/><rect x="0" y="${Y-gB}" width="${X}" height="${gB}" fill="var(--dead)"/>`;
   for(let j=0;j<o.r;j++)for(let i=0;i<o.k;i++){
     const m=map(cols[i],rows[j],o.W,o.H);
     g+=`<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="var(--page)" stroke="var(--pageLine)" stroke-width="1"/>`;
@@ -333,20 +337,35 @@ function cardAk(P){
 
 /* Okładka oprawy klejonej: rozłożona = 2 × szerokość strony + grzbiet; grzbiet = kartki × grubość kartki + 1,5 mm.
    Wycinki jak w arkuszu środka (min. / opt.), góra i dół okładki +2 mm. Włókno równolegle do grzbietu. */
-const BULK={kreda:0.9,offset:1.25}; // średnia objętość papieru (cm³/g): grubość kartki ≈ gramatura × objętość / 1000
+// średnia grubość kartki [mm] wg gramatury (wartości orientacyjne, interpolacja liniowa)
+const THICK={
+  kreda:[[60,.056],[70,.063],[80,.071],[90,.079],[100,.087],[115,.099],[130,.112],[150,.130],[170,.150],[200,.180],[250,.230],[300,.285],[350,.340]],
+  offset:[[60,.075],[70,.088],[80,.100],[90,.110],[100,.120],[120,.142],[150,.175],[170,.198],[200,.235],[250,.295],[300,.355]]};
+function thick(pap,g){const T=THICK[pap];if(g<=T[0][0])return T[0][1]*g/T[0][0];
+  for(let i=1;i<T.length;i++)if(g<=T[i][0]){const[a,x]=T[i-1],[b,y]=T[i];return x+(y-x)*(g-a)/(b-a)}
+  const[a,x]=T[T.length-1];return x*g/a}
+// uszlachetnianie okładki: marginesy arkusza (góra / boki / dół-łapki), min i opt
+const FIN={
+  brak:{t:'bez uszlachetniania'},
+  uv:{t:'lakier UV całościowy'},
+  folia:{t:'folia',top:[9,10],side:8},
+  spot:{t:'folia + lakier UV wybiórczy',top:[9,10],side:8,grip:20}};
 const COVL={4:[[2,2]],8:[[2,4],[4,2]]}; // pół formatu (~50×70) / pełny format (~70×100)
 function coverBuild(P,lvl,k,r,CW,H){
-  const opt=lvl==='opt', g=opt?P.go:P.g, side=P.b, face=opt?P.so:P.s, he=(opt?P.ho/2:P.s)+2;
+  const opt=lvl==='opt', F=FIN[st.fin]||FIN.brak, face=opt?P.so:P.s, he=(opt?P.ho/2:P.s)+2;
+  const gB=F.grip||(opt?P.go:P.g), gT=F.top?F.top[opt?1:0]:P.ct, side=Math.max(P.b,F.side||0), g=gB;
   let best=null;
   for(const across of ['A','B']){
-    const mA=across==='A'?g:side, mB=across==='B'?g:side, eA=Math.max(face,mA), eB=Math.max(he,mB);
-    const lab=(v,m,acr,x)=>v===m?(acr?'łapki':'margines'):x;
-    const A=[{t:'e',v:eA,l:lab(eA,mA,across==='A','spad')}], B=[{t:'e',v:eB,l:lab(eB,mB,across==='B','główka (+2 mm)')}];
+    // oś "across" (krótszy bok arkusza): góra = gT, dół = łapki gB; druga oś: boki
+    const tr=across==='A'?face:he, trl=across==='A'?'spad':'główka (+2 mm)', otr=across==='A'?he:face, otrl=across==='A'?'główka (+2 mm)':'spad';
+    const eT=Math.max(tr,gT), eBt=Math.max(tr,gB), eS=Math.max(otr,side);
+    const top={t:'e',v:eT,l:eT===gT&&gT>tr?'góra arkusza':trl}, bot={t:'e',v:eBt,l:eBt===gB&&gB>tr?'łapki':trl}, sd={t:'e',v:eS,l:eS===side&&side>otr?'margines boczny':otrl};
+    const A=across==='A'?[top]:[sd], B=across==='B'?[top]:[sd];
     for(let i=0;i<k;i++){A.push({t:'p',v:CW});if(i<k-1)A.push({t:'g',v:2*face,l:'spad'})}
     for(let j=0;j<r;j++){B.push({t:'p',v:H});if(j<r-1)B.push({t:'g',v:2*he,l:'wycinka (+2 mm)'})}
-    A.push({...A[0]});B.push({...B[0]});
+    A.push(across==='A'?bot:{...sd});B.push(across==='B'?bot:{...sd});
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
-    const o={k,r,W:CW,H,kind:'ok',lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g}};
+    const o={k,r,W:CW,H,kind:'ok',lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};
     o.util=k*r*CW*H/o.sh.area;
     if(better(o,best))best=o;
   }
@@ -354,7 +373,7 @@ function coverBuild(P,lvl,k,r,CW,H){
 }
 function cardOk(P){
   if(P.obj<=0)return '<p class="warn">Podaj objętość środka (liczbę stron).</p>';
-  const auto=P.gr*BULK[st.pap]/1000, t=P.tk>0?P.tk:auto, leaves=P.obj/2, sp=leaves*t+1.5, CW=2*P.w+sp;
+  const auto=thick(st.pap,P.gr), t=P.tk>0?P.tk:auto, leaves=P.obj/2, sp=leaves*t+1.5, CW=2*P.w+sp;
   const res=(n,lvl)=>COVL[n].map(([k,r])=>{const o=coverBuild(P,lvl,k,r,CW,P.h);o.pw=P.w;o.spine=sp;return o}).reduce((b,o)=>better(o,b)?o:b,null);
   const R={4:{min:res(4,'min'),opt:res(4,'opt')},8:{min:res(8,'min'),opt:res(8,'opt')}};
   const opt=st.lvl==='opt', sel=R[st.cov][st.lvl], oth=R[st.cov][opt?'min':'opt'];
@@ -364,7 +383,8 @@ function cardOk(P){
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${dim(oth)} mm</b>${oth.sh.fits?'':' (nie mieści się w maszynie)'}</div>
   <div class="facts"><span><b>${sel.n} ${sel.n===4?'okładki':'okładek'}</b> na arkuszu (${sel.k} × ${sel.r})</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
   <div class="calc"><div>okładka rozłożona: <code>2 × ${fx(P.w)} + ${fx(sp)} grzbiet = ${fx(CW)} × ${fx(P.h)} mm</code></div>
-  <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div></div>
+  <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div>
+  <div>uszlachetnianie: <b>${(FIN[st.fin]||FIN.brak).t}</b> – góra arkusza ${fx(sel.sh.gT)}, łapki (dół) ${fx(sel.sh.gB)} mm, druk 5 kolorów z obracaniem przez mierzycę</div></div>
   ${draw(sel)}<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span><span><i style="background:var(--frez);opacity:.35"></i>grzbiet okładki</span></div>
   <div class="calc">${calcLines(sel)}</div>
   <table class="stack"><thead><tr><th>Okładek na arkuszu</th><th>Układ</th><th>Minimalny</th><th>Optymalny</th></tr></thead><tbody>${rows}</tbody></table>
@@ -391,6 +411,7 @@ function sync(){
   $('papBox').hidden=st.mode==='ak';
   $('covBox').hidden=st.mode!=='ok';
   for(const b of $('cov').children)b.setAttribute('aria-pressed',+b.dataset.c===+st.cov);
+  for(const b of $('fin').children)b.setAttribute('aria-pressed',b.dataset.f===st.fin);
   for(const b of $('lvl').children)b.setAttribute('aria-pressed',b.dataset.l===st.lvl);
   for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.w===+st.w&&+b.dataset.h===+st.h);
 }
@@ -398,11 +419,12 @@ const clearPick=()=>{pick={zesz:null,klej:null,ak:null}};
 $('presets').innerHTML=PRE.map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.w=+b.dataset.w;st.h=+b.dataset.h;clearPick();sync();render()});
 $('pap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pap=b.dataset.p;sync();render()});
+$('fin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fin=b.dataset.f;sync();render()});
 $('cov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cov=+b.dataset.c;sync();render()});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;sync();render()});
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lvl=b.dataset.l;sync();render()});
 for(const k of NUM)$(k).addEventListener('input',()=>{st[k]=$(k).value;clearPick();sync();render()});
-$('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,mode:st.mode,lvl:st.lvl,pap:st.pap,gr:st.gr,obj:st.obj,tk:st.tk,cov:st.cov};sync();render()});
+$('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,mode:st.mode,lvl:st.lvl,pap:st.pap,gr:st.gr,obj:st.obj,tk:st.tk,cov:st.cov,fin:st.fin};sync();render()});
 $('out').addEventListener('click',e=>{const c=e.target.closest('tr[data-c]');if(c){st.cov=+c.dataset.c;sync();render();return}const t=e.target.closest('[data-k]');if(!t)return;pick[t.dataset.k]=+t.dataset.p;render()});
 sync();render();
 }
