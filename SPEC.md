@@ -253,19 +253,25 @@ do mniejszego formatu**, i podaje ten format.
 Do ustalenia: ograniczenia sprzętu (np. maks. odpad / wycinek na boku, formaty
 falcerek, przekrawacza).
 
-### F4 – Arkusz okładkowy (oprawa klejona) *(zgłoszone 2026-12-14 – do doprecyzowania)*
-- Okładka rozłożona: tył + grzbiet + przód (2 × szerokość strony + grzbiet).
-- Margines góra/dół okładki **min. o 2 mm większy** niż stron środka.
-- **Grzbiet** wyliczany z gramatury papieru środka (uśrednione wartości dla papieru
-  powlekanego i offsetowego) albo z ręcznie wpisanej grubości pojedynczej kartki.
-- Okładki drukowane często z **„pół formatu”**: przy składkach 32 str. pełny format
-  mieści 8 okładek, pół format – 4; przy składkach 16 str. zwykle (ok. 90%) 4 okładki
-  na arkuszu.
-- Oprawa zeszytowa – omówiona osobno.
+### F4 – Arkusz okładkowy (oprawa klejona) *(zrobione 2026-12-14 – tryb „Okładka (klejona)”)*
+- Dane: format strony, **objętość środka** (liczba stron), papier i gramatura środka,
+  opcjonalnie **grubość kartki wpisana ręcznie**, liczba okładek na arkuszu.
+- Okładka rozłożona: **2 × szerokość strony + grzbiet** × wysokość strony (bez bigów
+  i innych naddatków).
+- **Grzbiet = (strony / 2) × grubość kartki + 1,5 mm.** Grubość kartki z gramatury
+  i średniej objętości papieru: kreda ≈ 0,9, offset ≈ 1,25 (grubość = gramatura × objętość
+  / 1000; np. kreda 115 g ≈ 0,103 mm) *(wartości średnie – założenie)*.
+- Wycinki jak w arkuszu środka (minimalny / optymalny), **góra i dół okładki +2 mm**:
+  minimalnie 3 + 2 = 5 mm na krawędź, optymalnie 4 + 2 = 6 mm. Przód – spad jak strony
+  (3 / 8 mm). Łapki 11 / 13 mm, boki 3 mm. Włókno równolegle do grzbietu *(założenie)*.
+- Liczba okładek wybierana: **4 – pół formatu** (~50 × 70, układ 2 × 2) albo
+  **8 – pełny format** (~70 × 100, układ 2 × 4 / 4 × 2).
 
-Pytania otwarte: pole objętości (liczba stron); wartości objętości papieru i naddatki
-do grzbietu; marginesy okładki (5 / 6 mm?) i przód; bigi przy grzbiecie; czy program
-liczy arkusz dla 4 i 8 okładek, czy dobiera do składki; papier okładki i włókno.
+Przykład: 165 × 235, 160 str., kreda 115 g → grzbiet 80 × 0,103 + 1,5 = 9,8 mm,
+okładka 339,8 × 235; 4 okładki: minimalny **502 × 691,6**, optymalny **508 × 711,6**;
+8 okładek: minimalny **707,6 × 980**, optymalny 721,6 × 988 (nie mieści się w maszynie).
+
+Oprawa zeszytowa – omówiona osobno.
 
 ### Sprawdzanie papieru resztkowego (łączy F2 i F3)
 Produkcja często pracuje na papierach resztkowych. Użytkownik wpisuje wymiar
