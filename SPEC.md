@@ -276,8 +276,8 @@ falcerek, przekrawacza).
   | Uszlachetnianie | Góra arkusza | Boki | Dół (łapki) |
   |---|---|---|---|
   | brak / lakier UV całościowy | 3 mm | 3 mm | 11 / 13 mm (min / opt) |
-  | folia | 9 / 10 mm (min / opt) | 8 mm | 11 / 13 mm |
-  | folia + lakier UV wybiórczy | 9 / 10 mm | 8 mm | **20 mm** |
+  | folia | 8 / 10 mm (min / opt) | 8 mm | 11 / 13 mm |
+  | folia + lakier UV wybiórczy | 8 / 10 mm | 8 mm | **18 / 20 mm** |
 
 - Liczba okładek wybierana: **4 – pół formatu** (~50 × 70, układ 2 × 2) albo
   **8 – pełny format** (~70 × 100, układ 2 × 4 / 4 × 2).
@@ -288,8 +288,8 @@ okładka 339,4 × 235; 4 okładki (2 × 2):
 | Uszlachetnianie | Minimalny | Optymalny |
 |---|---|---|
 | brak / UV całościowy | 496 × 690,8 | 501 × 710,8 |
-| folia | 500 × 700,8 | 505 × 710,8 |
-| folia + UV wybiórczy | 509 × 700,8 | 512 × 710,8 |
+| folia | 499 × 700,8 | 505 × 710,8 |
+| folia + UV wybiórczy | 506 × 700,8 | 512 × 710,8 |
 
 Oprawa zeszytowa – omówiona osobno.
 

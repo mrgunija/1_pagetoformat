@@ -348,12 +348,12 @@ function thick(pap,g){const T=THICK[pap];if(g<=T[0][0])return T[0][1]*g/T[0][0];
 const FIN={
   brak:{t:'bez uszlachetniania'},
   uv:{t:'lakier UV całościowy'},
-  folia:{t:'folia',top:[9,10],side:8},
-  spot:{t:'folia + lakier UV wybiórczy',top:[9,10],side:8,grip:20}};
+  folia:{t:'folia',top:[8,10],side:8},
+  spot:{t:'folia + lakier UV wybiórczy',top:[8,10],side:8,grip:[18,20]}};
 const COVL={4:[[2,2]],8:[[2,4],[4,2]]}; // pół formatu (~50×70) / pełny format (~70×100)
 function coverBuild(P,lvl,k,r,CW,H){
   const opt=lvl==='opt', F=FIN[st.fin]||FIN.brak, face=opt?P.so:P.s, he=(opt?P.ho/2:P.s)+2;
-  const gB=F.grip||(opt?P.go:P.g), gT=F.top?F.top[opt?1:0]:P.ct, side=Math.max(P.b,F.side||0), g=gB;
+  const gB=F.grip?F.grip[opt?1:0]:(opt?P.go:P.g), gT=F.top?F.top[opt?1:0]:P.ct, side=Math.max(P.b,F.side||0), g=gB;
   let best=null;
   for(const across of ['A','B']){
     // oś "across" (krótszy bok arkusza): góra = gT, dół = łapki gB; druga oś: boki
