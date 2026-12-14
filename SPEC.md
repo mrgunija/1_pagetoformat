@@ -291,7 +291,15 @@ okładka 339,4 × 235; 4 okładki (2 × 2):
 | folia | 499 × 700,8 | 505 × 714,8 |
 | folia + UV wybiórczy | 506 × 700,8 | 512 × 714,8 |
 
-Oprawa zeszytowa – omówiona osobno.
+### F4b – Arkusz okładkowy (oprawa zeszytowa) *(zrobione 2026-12-14 – tryb „Okładka” → Zeszytowa)*
+- Okładka rozłożona: **2 × szerokość strony** × wysokość strony (bez grzbietu).
+- Wycinki **jak w arkuszu środka** dla oprawy zeszytowej (minimalny / optymalny), **bez +2 mm**:
+  minimalnie główka 3 mm i przód 3 mm na krawędź; optymalnie główka 4 mm i przód 5 mm
+  *(przód 5 mm – margines przodu ze składki optymalnej, bez przefalcu – do potwierdzenia)*.
+- Uszlachetnianie, łapki, góra arkusza, boki i liczba okładek (4 / 8) – jak w oprawie klejonej.
+
+Przykład: 165 × 235, 4 okładki, bez uszlachetniania → minimalny **490 × 672**, optymalny **495 × 680**;
+folia → 495 × 682 / 501 × 690; folia + UV wybiórczy → 502 × 682 / 508 × 690.
 
 ### Sprawdzanie papieru resztkowego (łączy F2 i F3)
 Produkcja często pracuje na papierach resztkowych. Użytkownik wpisuje wymiar

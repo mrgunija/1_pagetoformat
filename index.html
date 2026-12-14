@@ -88,14 +88,15 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 </div>
 <div>
 <label>Rodzaj pracy</label>
-<div class="seg" id="mode"><button data-m="sk" aria-pressed="true">Składki (zeszyt + klejona)</button><button data-m="ak" aria-pressed="false">Akcydens</button><button data-m="ok" aria-pressed="false">Okładka (klejona)</button></div>
+<div class="seg" id="mode"><button data-m="sk" aria-pressed="true">Składki (zeszyt + klejona)</button><button data-m="ak" aria-pressed="false">Akcydens</button><button data-m="ok" aria-pressed="false">Okładka</button></div>
 </div>
 <div id="covBox" hidden>
 <label>Okładka – objętość środka, grubość kartki, użytki na arkuszu</label>
 <div class="fmt"><input id="obj" type="number" min="4" step="2" value="160" inputmode="numeric" aria-label="Objętość środka (strony)"><span style="font:500 14px Inter">str.</span>
 <input id="tk" class="sm" type="number" min="0" step="0.001" placeholder="auto" aria-label="Grubość kartki (mm), puste = z gramatury"><span style="font:500 14px Inter">mm</span>
 <div class="seg" id="cov"><button data-c="4" aria-pressed="true">4 – pół formatu</button><button data-c="8" aria-pressed="false">8 – pełny format</button></div></div>
-<label style="margin-top:10px">Uszlachetnianie okładki</label>
+<label style="margin-top:10px">Oprawa i uszlachetnianie okładki</label>
+<div class="seg" id="cb" style="margin-bottom:8px"><button data-b="klej" aria-pressed="true">Klejona</button><button data-b="zesz" aria-pressed="false">Zeszytowa</button></div>
 <div class="seg" id="fin"><button data-f="brak" aria-pressed="true">Brak</button><button data-f="uv" aria-pressed="false">Lakier UV całościowy</button><button data-f="folia" aria-pressed="false">Folia</button><button data-f="spot" aria-pressed="false">Folia + UV wybiórczy</button></div>
 </div>
 <div id="lvlBox">
@@ -135,7 +136,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 {
 const $=id=>document.getElementById(id);
 const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','go','ag','ao','gr','obj','tk','ct'];
-const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:4,fin:'brak',ct:3,mode:'sk',lvl:'min'};
+const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:4,fin:'brak',cb:'klej',ct:3,mode:'sk',lvl:'min'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
 const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
@@ -352,17 +353,18 @@ const FIN={
   spot:{t:'folia + lakier UV wybiórczy',top:[8,10],side:[8,10],grip:[18,20]}};
 const COVL={4:[[2,2]],8:[[2,4],[4,2]]}; // pół formatu (~50×70) / pełny format (~70×100)
 function coverBuild(P,lvl,k,r,CW,H){
-  const opt=lvl==='opt', F=FIN[st.fin]||FIN.brak, face=opt?P.so:P.s, he=(opt?P.ho/2:P.s)+2;
+  const opt=lvl==='opt', F=FIN[st.fin]||FIN.brak, zs=st.cb==='zesz', add=zs?0:2, hl=zs?'główka':'główka (+2 mm)', wl=zs?'wycinka':'wycinka (+2 mm)';
+  const face=opt?(zs?P.mz:P.so):P.s, he=(opt?P.ho/2:P.s)+add;
   const gB=F.grip?F.grip[opt?1:0]:(opt?P.go:P.g), gT=F.top?F.top[opt?1:0]:P.ct, side=Math.max(P.b,F.side?F.side[opt?1:0]:0), g=gB;
   let best=null;
   for(const across of ['A','B']){
     // oś "across" (krótszy bok arkusza): góra = gT, dół = łapki gB; druga oś: boki
-    const tr=across==='A'?face:he, trl=across==='A'?'spad':'główka (+2 mm)', otr=across==='A'?he:face, otrl=across==='A'?'główka (+2 mm)':'spad';
+    const tr=across==='A'?face:he, trl=across==='A'?'spad':hl, otr=across==='A'?he:face, otrl=across==='A'?hl:'spad';
     const eT=Math.max(tr,gT), eBt=Math.max(tr,gB), eS=Math.max(otr,side);
     const top={t:'e',v:eT,l:eT===gT&&gT>tr?'góra arkusza':trl}, bot={t:'e',v:eBt,l:eBt===gB&&gB>tr?'łapki':trl}, sd={t:'e',v:eS,l:eS===side&&side>otr?'margines boczny':otrl};
     const A=across==='A'?[top]:[sd], B=across==='B'?[top]:[sd];
     for(let i=0;i<k;i++){A.push({t:'p',v:CW});if(i<k-1)A.push({t:'g',v:2*face,l:'spad'})}
-    for(let j=0;j<r;j++){B.push({t:'p',v:H});if(j<r-1)B.push({t:'g',v:2*he,l:'wycinka (+2 mm)'})}
+    for(let j=0;j<r;j++){B.push({t:'p',v:H});if(j<r-1)B.push({t:'g',v:2*he,l:wl})}
     A.push(across==='A'?bot:{...sd});B.push(across==='B'?bot:{...sd});
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
     const o={k,r,W:CW,H,kind:'ok',lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};
@@ -372,20 +374,20 @@ function coverBuild(P,lvl,k,r,CW,H){
   return best;
 }
 function cardOk(P){
-  if(P.obj<=0)return '<p class="warn">Podaj objętość środka (liczbę stron).</p>';
-  const auto=thick(st.pap,P.gr), t=P.tk>0?P.tk:auto, leaves=P.obj/2, sp=leaves*t+1.5, CW=2*P.w+sp;
+  if(st.cb!=='zesz'&&P.obj<=0)return '<p class="warn">Podaj objętość środka (liczbę stron).</p>';
+  const zs=st.cb==='zesz', auto=thick(st.pap,P.gr), t=P.tk>0?P.tk:auto, leaves=P.obj/2, sp=zs?0:leaves*t+1.5, CW=2*P.w+sp;
   const res=(n,lvl)=>COVL[n].map(([k,r])=>{const o=coverBuild(P,lvl,k,r,CW,P.h);o.pw=P.w;o.spine=sp;return o}).reduce((b,o)=>better(o,b)?o:b,null);
   const R={4:{min:res(4,'min'),opt:res(4,'opt')},8:{min:res(8,'min'),opt:res(8,'opt')}};
   const opt=st.lvl==='opt', sel=R[st.cov][st.lvl], oth=R[st.cov][opt?'min':'opt'];
   const rows=[4,8].map(n=>`<tr data-c="${n}" class="${n===+st.cov?'sel':''}"><td>${n} – ${n===4?'pół formatu':'pełny format'}</td><td>${R[n][st.lvl].k} × ${R[n][st.lvl].r}</td><td class="num">${dimT(R[n].min)}</td><td class="num">${dimT(R[n].opt)}</td></tr>`).join('');
-  return `<section class="card"><h2>Okładka – oprawa klejona</h2>
+  return `<section class="card"><h2>Okładka – oprawa ${zs?'zeszytowa':'klejona'}</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${dim(oth)} mm</b>${oth.sh.fits?'':' (nie mieści się w maszynie)'}</div>
   <div class="facts"><span><b>${sel.n} ${sel.n===4?'okładki':'okładek'}</b> na arkuszu (${sel.k} × ${sel.r})</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
-  <div class="calc"><div>okładka rozłożona: <code>2 × ${fx(P.w)} + ${fx(sp)} grzbiet = ${fx(CW)} × ${fx(P.h)} mm</code></div>
-  <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div>
+  <div class="calc">${zs?`<div>okładka rozłożona: <code>2 × ${fx(P.w)} = ${fx(CW)} × ${fx(P.h)} mm</code> (bez grzbietu, wycinki jak w arkuszu środka – bez +2 mm)</div>`:`<div>okładka rozłożona: <code>2 × ${fx(P.w)} + ${fx(sp)} grzbiet = ${fx(CW)} × ${fx(P.h)} mm</code></div>
+  <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div>`}
   <div>uszlachetnianie: <b>${(FIN[st.fin]||FIN.brak).t}</b> – góra arkusza ${fx(sel.sh.gT)}, łapki (dół) ${fx(sel.sh.gB)} mm, druk 5 kolorów z obracaniem przez mierzycę</div></div>
-  ${draw(sel)}<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span><span><i style="background:var(--frez);opacity:.35"></i>grzbiet okładki</span></div>
+  ${draw(sel)}<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${zs?'':'<span><i style="background:var(--frez);opacity:.35"></i>grzbiet okładki</span>'}</div>
   <div class="calc">${calcLines(sel)}</div>
   <table class="stack"><thead><tr><th>Okładek na arkuszu</th><th>Układ</th><th>Minimalny</th><th>Optymalny</th></tr></thead><tbody>${rows}</tbody></table>
   </section>`;
@@ -411,6 +413,8 @@ function sync(){
   $('papBox').hidden=st.mode==='ak';
   $('covBox').hidden=st.mode!=='ok';
   for(const b of $('cov').children)b.setAttribute('aria-pressed',+b.dataset.c===+st.cov);
+  for(const b of $('cb').children)b.setAttribute('aria-pressed',b.dataset.b===st.cb);
+  $('obj').disabled=$('tk').disabled=st.cb==='zesz';
   for(const b of $('fin').children)b.setAttribute('aria-pressed',b.dataset.f===st.fin);
   for(const b of $('lvl').children)b.setAttribute('aria-pressed',b.dataset.l===st.lvl);
   for(const b of $('presets').children)b.setAttribute('aria-pressed',+b.dataset.w===+st.w&&+b.dataset.h===+st.h);
@@ -419,12 +423,13 @@ const clearPick=()=>{pick={zesz:null,klej:null,ak:null}};
 $('presets').innerHTML=PRE.map(([w,h])=>`<button type="button" data-w="${w}" data-h="${h}">${w}×${h}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.w=+b.dataset.w;st.h=+b.dataset.h;clearPick();sync();render()});
 $('pap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pap=b.dataset.p;sync();render()});
+$('cb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cb=b.dataset.b;sync();render()});
 $('fin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fin=b.dataset.f;sync();render()});
 $('cov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cov=+b.dataset.c;sync();render()});
 $('mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;sync();render()});
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lvl=b.dataset.l;sync();render()});
 for(const k of NUM)$(k).addEventListener('input',()=>{st[k]=$(k).value;clearPick();sync();render()});
-$('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,mode:st.mode,lvl:st.lvl,pap:st.pap,gr:st.gr,obj:st.obj,tk:st.tk,cov:st.cov,fin:st.fin};sync();render()});
+$('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,mode:st.mode,lvl:st.lvl,pap:st.pap,gr:st.gr,obj:st.obj,tk:st.tk,cov:st.cov,fin:st.fin,cb:st.cb};sync();render()});
 $('out').addEventListener('click',e=>{const c=e.target.closest('tr[data-c]');if(c){st.cov=+c.dataset.c;sync();render();return}const t=e.target.closest('[data-k]');if(!t)return;pick[t.dataset.k]=+t.dataset.p;render()});
 sync();render();
 }
