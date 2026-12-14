@@ -265,10 +265,24 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 ### Do wzbogacenia F2/F3 (zasady do ustalenia)
 - **Przefalc** w składce oprawy zeszytowej – różnica marginesu między pierwszą
   (przednią) a ostatnią stroną składki.
-- **Gramatura papieru** – wpływa na wykonalność składki. Przykład: składka
-  32-stronicowa, oprawa zeszytowa, wycinka w głowie 6 mm, kreda 115 g – technicznie
-  trudna; dla optymalnej pracy wymaga większej wycinki albo przemontowania układu
-  stron tak, by falcować dwa arkusze po 16 stron zamiast jednego arkusza 32 stron.
+- **Gramatura papieru** – *zrobione 2026-12-14*. Dane wejściowe: rodzaj papieru
+  (kreda / offset) i gramatura (zawsze znana; wolumen nie zawsze). Największa składka
+  do falcowania (potwierdzone):
+
+  | Papier | Gramatura | Największa składka do falcowania |
+  |---|---|---|
+  | Kreda | do 115 g | 32 |
+  | Kreda | 130 g (do < 150) | 16 |
+  | Kreda | od 150 g | 8 |
+  | Offset | do 90 g | 32 |
+  | Offset | 100–115 g | 16 (32 „nie zawsze” – ostrzeżenie) |
+  | Offset | 120 g | 16 *(między progami – założenie)* |
+  | Offset | od 130 g | 8 |
+
+  Program liczy arkusz dla największej składki mieszczącej się w maszynie; jeśli
+  papier jest za gruby, informuje, na ile części arkusz jest rozcinany do falcowania
+  (np. kreda 150 g, arkusz 16 → 2 × 8). Wymiar arkusza bez zmian *(założenie)*.
+  Arkusz 64 zawsze rozcinany (min. 2 × 32). Składka 12 przy limicie 8 – ostrzeżenie.
 
 ## 12. Decyzje i stan prac
 
