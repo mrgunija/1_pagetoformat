@@ -258,18 +258,38 @@ falcerek, przekrawacza).
   opcjonalnie **grubość kartki wpisana ręcznie**, liczba okładek na arkuszu.
 - Okładka rozłożona: **2 × szerokość strony + grzbiet** × wysokość strony (bez bigów
   i innych naddatków).
-- **Grzbiet = (strony / 2) × grubość kartki + 1,5 mm.** Grubość kartki z gramatury
-  i średniej objętości papieru: kreda ≈ 0,9, offset ≈ 1,25 (grubość = gramatura × objętość
-  / 1000; np. kreda 115 g ≈ 0,103 mm) *(wartości średnie – założenie)*.
+- **Grzbiet = (strony / 2) × grubość kartki + 1,5 mm.** Grubość kartki z tabeli średnich
+  wartości wg gramatury (interpolacja). *Wartości orientacyjne – do sprawdzenia przez zamawiającego:*
+
+  | g/m² | 60 | 70 | 80 | 90 | 100 | 115 | 130 | 150 | 170 | 200 | 250 | 300 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | kreda [mm] | 0,056 | 0,063 | 0,071 | 0,079 | 0,087 | 0,099 | 0,112 | 0,130 | 0,150 | 0,180 | 0,230 | 0,285 |
+  | offset [mm] | 0,075 | 0,088 | 0,100 | 0,110 | 0,120 | ~0,131 | ~0,153 | 0,175 | 0,198 | 0,235 | 0,295 | 0,355 |
+
 - Wycinki jak w arkuszu środka (minimalny / optymalny), **góra i dół okładki +2 mm**:
   minimalnie 3 + 2 = 5 mm na krawędź, optymalnie 4 + 2 = 6 mm. Przód – spad jak strony
-  (3 / 8 mm). Łapki 11 / 13 mm, boki 3 mm. Włókno równolegle do grzbietu *(założenie)*.
+  (3 / 8 mm, potwierdzone). Włókno równolegle do grzbietu (potwierdzone).
+- Okładka drukowana na maszynie 5-kolorowej z obracaniem przez mierzycę: łapki tylko na
+  dole arkusza, na górze minimum 3 mm.
+- **Uszlachetnianie okładki** (brzeg arkusza = większa z wartości: wycinka albo margines):
+
+  | Uszlachetnianie | Góra arkusza | Boki | Dół (łapki) |
+  |---|---|---|---|
+  | brak / lakier UV całościowy | 3 mm | 3 mm | 11 / 13 mm (min / opt) |
+  | folia | 9 / 10 mm (min / opt) | 8 mm | 11 / 13 mm |
+  | folia + lakier UV wybiórczy | 9 / 10 mm | 8 mm | **20 mm** |
+
 - Liczba okładek wybierana: **4 – pół formatu** (~50 × 70, układ 2 × 2) albo
   **8 – pełny format** (~70 × 100, układ 2 × 4 / 4 × 2).
 
-Przykład: 165 × 235, 160 str., kreda 115 g → grzbiet 80 × 0,103 + 1,5 = 9,8 mm,
-okładka 339,8 × 235; 4 okładki: minimalny **502 × 691,6**, optymalny **508 × 711,6**;
-8 okładek: minimalny **707,6 × 980**, optymalny 721,6 × 988 (nie mieści się w maszynie).
+Przykład: 165 × 235, 160 str., kreda 115 g → grzbiet 80 × 0,099 + 1,5 = 9,4 mm,
+okładka 339,4 × 235; 4 okładki (2 × 2):
+
+| Uszlachetnianie | Minimalny | Optymalny |
+|---|---|---|
+| brak / UV całościowy | 496 × 690,8 | 501 × 710,8 |
+| folia | 500 × 700,8 | 505 × 710,8 |
+| folia + UV wybiórczy | 509 × 700,8 | 512 × 710,8 |
 
 Oprawa zeszytowa – omówiona osobno.
 
