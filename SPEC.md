@@ -253,6 +253,20 @@ do mniejszego formatu**, i podaje ten format.
 Do ustalenia: ograniczenia sprzętu (np. maks. odpad / wycinek na boku, formaty
 falcerek, przekrawacza).
 
+### F4 – Arkusz okładkowy (oprawa klejona) *(zgłoszone 2026-12-14 – do doprecyzowania)*
+- Okładka rozłożona: tył + grzbiet + przód (2 × szerokość strony + grzbiet).
+- Margines góra/dół okładki **min. o 2 mm większy** niż stron środka.
+- **Grzbiet** wyliczany z gramatury papieru środka (uśrednione wartości dla papieru
+  powlekanego i offsetowego) albo z ręcznie wpisanej grubości pojedynczej kartki.
+- Okładki drukowane często z **„pół formatu”**: przy składkach 32 str. pełny format
+  mieści 8 okładek, pół format – 4; przy składkach 16 str. zwykle (ok. 90%) 4 okładki
+  na arkuszu.
+- Oprawa zeszytowa – omówiona osobno.
+
+Pytania otwarte: pole objętości (liczba stron); wartości objętości papieru i naddatki
+do grzbietu; marginesy okładki (5 / 6 mm?) i przód; bigi przy grzbiecie; czy program
+liczy arkusz dla 4 i 8 okładek, czy dobiera do składki; papier okładki i włókno.
+
 ### Sprawdzanie papieru resztkowego (łączy F2 i F3)
 Produkcja często pracuje na papierach resztkowych. Użytkownik wpisuje wymiar
 posiadanego arkusza (i kierunek włókna), a program odpowiada:
