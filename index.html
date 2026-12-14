@@ -133,11 +133,11 @@ const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4
 const KEY='minarkusz.v1';
 const note=(p,short)=>p===24?(short?' (2 × 12)':' = 2 składki po 12'):'';
 /* Falcowanie wg papieru (potwierdzone): kreda ≤115 g → 32, 130 g → 16, ≥150 g → 8;
-   offset ≤90 g → 32, 100–115 g → 16 (32 „nie zawsze”), ≥130 g → 8. Arkusz 64 zawsze rozcinany. */
+   offset ≤90 g → 32, 100–115 g → 16 (32 „nie zawsze”), ≥130 g → 8; od 200 g (kreda 210) → 4. Arkusz 64 zawsze rozcinany. */
 function foldLimit(){
   const g=+st.gr||0, k=st.pap==='kreda';
-  if(k)return {lim:g<=115?32:g<150?16:8,risky:false};
-  return {lim:g<=115?32:g<130?16:8,risky:g>90&&g<=115}; // 100–115 g: 32 „nie zawsze” – ostrzeżenie
+  if(k)return {lim:g<=115?32:g<150?16:g<200?8:4,risky:false};
+  return {lim:g<=115?32:g<130?16:g<200?8:4,risky:g>90&&g<=115}; // 100–115 g: 32 „nie zawsze” – ostrzeżenie
 }
 function fold(pages){
   const {lim,risky}=foldLimit(), unit=pages%12===0?12:Math.min(pages,32);

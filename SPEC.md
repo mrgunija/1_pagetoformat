@@ -273,11 +273,13 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
   |---|---|---|
   | Kreda | do 115 g | 32 |
   | Kreda | 130 g (do < 150) | 16 |
-  | Kreda | od 150 g | 8 |
+  | Kreda | 150–170 g | 8 |
+  | Kreda | od 200 g (np. 210) | **4** *(granica 200 g – założenie)* |
   | Offset | do 90 g | 32 |
   | Offset | 100–115 g | 16 (32 „nie zawsze” – ostrzeżenie) |
   | Offset | 120 g | 16 *(między progami – założenie)* |
-  | Offset | od 130 g | 8 |
+  | Offset | 130 g – < 200 g | 8 |
+  | Offset | od 200 g | 4 *(założenie – do potwierdzenia)* |
 
   Program liczy arkusz dla największej składki mieszczącej się w maszynie; jeśli
   papier jest za gruby, informuje, na ile części arkusz jest rozcinany do falcowania
