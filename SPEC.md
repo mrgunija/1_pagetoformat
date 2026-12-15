@@ -253,6 +253,16 @@ do mniejszego formatu**, i podaje ten format.
 Do ustalenia: ograniczenia sprzętu (np. maks. odpad / wycinek na boku, formaty
 falcerek, przekrawacza).
 
+### Akcydens na zadanym arkuszu *(zrobione 2026-12-15 – Akcydens → „Zadany arkusz”)*
+- Dane: format użytku i wymiar arkusza (wpisany albo z listy 500×700, 610×860, 640×900,
+  700×1000, 720×1020).
+- Pole robocze: arkusz − 2 × łapki (11 / 13) po krótszym boku − 2 × 3 mm boki; wycinka między
+  użytkami 4 / 6 mm (min / opt). Włókno dowolne.
+- Program szuka **największej liczby użytków** w układzie gilotynowym (dającym się rozciąć
+  prostymi cięciami), także **mieszanym** – część użytków obrócona o 90°. Pokazuje rysunek,
+  wykorzystanie arkusza, zysk względem najlepszego układu jednolitego i porównanie z innymi arkuszami.
+- Przykład: 148 × 210 na 700 × 1000 → 19 użytków (15 + 4 obrócone); jednolicie 18 (6 × 3).
+
 ### F4 – Arkusz okładkowy (oprawa klejona) *(zrobione 2026-12-14 – tryb „Okładka (klejona)”)*
 - Dane: format strony, **objętość środka** (liczba stron), papier i gramatura środka,
   opcjonalnie **grubość kartki wpisana ręcznie**, liczba okładek na arkuszu.
