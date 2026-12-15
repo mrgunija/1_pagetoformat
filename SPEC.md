@@ -337,6 +337,7 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 ## 12. Decyzje i stan prac
 
 - 2026-12-13: wyniki dla oprawy zeszytowej i klejonej pokazywane obok siebie.
+- 2026-12-15: widok rozdzielony – zakładki „Oprawa klejona”, „Oprawa zeszytowa”, „Akcydens”; w oprawach przełącznik „Środek (składki) / Okładka”. Każdy widok pokazuje tylko wybraną oprawę (zastępuje wyniki obok siebie).
 - 2026-12-13: wzory potwierdzone na przykładach 165 × 235 i 226 × 326.
 - 2026-12-13: plan funkcji F1–F3 (p. 11); F1 – minimalny arkusz – ma pierwszeństwo.
 
