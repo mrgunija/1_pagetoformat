@@ -295,7 +295,8 @@ okładka 339,4 × 235; 4 okładki (2 × 2):
 - Okładka rozłożona: **2 × szerokość strony** × wysokość strony (bez grzbietu).
 - Wycinki **jak w arkuszu środka** dla oprawy zeszytowej (minimalny / optymalny), **bez +2 mm**:
   minimalnie główka 3 mm i przód 3 mm na krawędź; optymalnie główka 4 mm i przód 5 mm
-  *(przód 5 mm – margines przodu ze składki optymalnej, bez przefalcu – do potwierdzenia)*.
+  (przód 5 mm potwierdzony). Na brzegu arkusza obowiązuje większa z wartości:
+  wycinka albo margines wynikający z uszlachetniania (np. folia: boki 8 / 10 mm).
 - Uszlachetnianie, łapki, góra arkusza, boki i liczba okładek (4 / 8) – jak w oprawie klejonej.
 
 Przykład: 165 × 235, 4 okładki, bez uszlachetniania → minimalny **490 × 672**, optymalny **495 × 680**;
