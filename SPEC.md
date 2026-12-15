@@ -290,10 +290,10 @@ falcerek, przekrawacza).
   | folia + lakier UV wybiórczy | 8 / 10 mm | 8 / 10 mm | **18 / 20 mm** |
 
 - **Pełny format / pół formatu** (wybór): pełny format = najwięcej okładek mieszczących się
-  w maszynie (1, 2, 4, 8 lub 16; układy 1×2, 2×2, 2×4, 4×4). **Pół formatu = połowa użytków
-  pełnego formatu** – arkusz zwykle od 430 × 610 do maks. 510 × 720; program ostrzega, gdy
-  wynik jest większy. Np. 165 × 235: pełny 8 okładek (698,8 × 980), pół 4 (496 × 690,8);
-  210 × 297: pełny 4, pół 2 (443,4 × 614); 105 × 148: pełny 16, pół 8.
+  w maszynie, w dowolnym układzie kolumn × rzędów (np. 1 × 3 – okładki „leżące”). **Pół formatu
+  = najwyżej połowa użytków pełnego formatu, na arkuszu do 510 × 720** (zwykle od 430 × 610).
+  Np. 165 × 235: pełny 8 (698,8 × 980), pół 4 (496 × 690,8); 210 × 297: pełny 4, pół 2;
+  280 × 250 zeszytowa: pełny **3** okładki 1 × 3 (574 × 768), pół 1.
 
 Przykład: 165 × 235, 160 str., kreda 115 g → grzbiet 80 × 0,099 + 1,5 = 9,4 mm,
 okładka 339,4 × 235; 4 okładki (2 × 2):
