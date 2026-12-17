@@ -287,15 +287,15 @@ function draw(o){
   for(let j=0;j<o.r;j++)for(let i=0;i<o.k;i++){
     const m=map(cols[i],rows[j],o.W,o.H);
     g+=`<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="var(--page)" stroke="var(--pageLine)" stroke-width="1"/>`;
-    if(o.kind==='nk'){ // strzałka w stronę główki; co druga kolumna obrócona o 180°
+    if(o.kind==='nk'||o.kind==='nz'){ // strzałka w stronę główki
       // frez po lewej w czytaniu: kierunek główki = kierunek „frez → przód” obrócony o 90° w lewo
-      const sg=i%2===0?-1:1, f=sh.across==='A'?[0,sg]:[sg,0], hd=[f[1],-f[0]];
+      const sg=o.kind==='nz'?((o.k===4&&i<2)||(o.k===2&&o.flip)?-1:1):(i%2===0?-1:1), f=sh.across==='A'?[0,sg]:[sg,0], hd=[f[1],-f[0]];
       const cx=m.x+m.w/2, cy=m.y+m.h/2, L=Math.min(m.w,m.h)*0.32, hw=L*0.35;
       const tip=[cx+hd[0]*L,cy+hd[1]*L], tail=[cx-hd[0]*L,cy-hd[1]*L], bx=tip[0]-hd[0]*hw, by=tip[1]-hd[1]*hw;
       const wing=[[bx-hd[1]*hw,by+hd[0]*hw],[bx+hd[1]*hw,by-hd[0]*hw]];
       g+=`<line x1="${tail[0]}" y1="${tail[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="var(--blueInk)" stroke-width="${L*0.1}" stroke-linecap="round"/><path d="M${wing[0]} L${tip} L${wing[1]}" fill="none" stroke="var(--blueInk)" stroke-width="${L*0.1}" stroke-linecap="round" stroke-linejoin="round"/>`;
     }
-    if(!ak&&o.kind!=='ok'&&o.kind!=='nk'&&o.r%2===0){ // główka: rzędy parami główka do główki
+    if(!ak&&o.kind!=='ok'&&o.kind!=='nk'&&o.kind!=='nz'&&o.r%2===0){ // główka: rzędy parami główka do główki
       const hb=j%2===0?rows[j]+o.H-3:rows[j], hm=map(cols[i]+6,hb,o.W-12,3);
       g+=`<rect x="${hm.x}" y="${hm.y}" width="${hm.w}" height="${hm.h}" fill="var(--blueInk)" opacity=".55"/>`;
     }
@@ -460,12 +460,33 @@ function rozpis(o,names){
   const tab=(S,ax,title)=>{let pos=0;return `<div><b>${title}</b><table class="rz">${S.filter(x=>x.v>0.001).map(x=>{pos+=x.v;return `<tr class="${x.t==='p'?'p':''}"><td>${nm(x,ax)}</td><td class="num">${fx(x.v)}</td><td class="num">${fx(pos)}</td></tr>`}).join('')}</table></div>`};
   return `<div class="rzw">${tab(Sac,ac,'Od łapek (dół → góra)')}${tab(Sot,ac==='A'?'B':'A','Od lewej do prawej')}</div><p class="note" style="margin:4px 0 0">kolumny: element · wymiar · pozycja końca od krawędzi [mm]</p>`;
 }
+function lipOf(b,L,S,P){if(!b)return 0;const A=place(b.o,L,S,P).A, o=b.o, e=o.k===4?Math.min(A[0].v,A[A.length-1].v):o.flip?A[0].v:A[A.length-1].v;return Math.max(0,e-o.face)}
 function headGap(o){const B=o.B.filter(x=>x.t==='g'||x.t==='c');return B.length?B[0].v:null}
 function mtElem(P,L,S,cands){ // najlepszy kandydat mieszczący się na arkuszu: najwięcej użytków, potem najmniej odpadu
   let best=null;for(const c of cands){if(!c||!fitOn(c.o,L,S))continue;if(!best||c.n>best.n||(c.n===best.n&&c.o.sh.area<best.o.sh.area))best=c}
   return best;
 }
 
+
+/* Naklejki w oprawie zeszytowej: rozkładówki 2 × szer. × wys., prawa strona rozkładówki przy krawędzi
+   arkusza – nadmiar papieru na brzegu daje tylny przefalc. Dwie rozkładówki w rzędzie: lewa obrócona o 180°. */
+function stickZ(P,lvl,k,r,W,H,only){
+  const opt=lvl==='opt', side=P.b, g=opt?P.go:P.g, face=opt?P.mz:P.s, lip=opt?P.pf:8;
+  let best=null;
+  for(const across of ['A','B']){
+    if(only&&across!==only)continue;
+    const acr=across==='A', mA=acr?g:side, mB=acr?side:g, e=Math.max(face+lip,mA);
+    const A=[{t:'e',v:e,l:k===2&&!acr?'brzeg (lewa strona)':'przód + przefalc'}];
+    for(let i=0;i<k;i++){A.push({t:'p',v:W});if(i===k-1)break;A.push(i%2===0?{t:'s',v:0,l:'złam'}:{t:'g',v:2*face,l:'rozcinka (przody)'})}
+    A.push({t:'e',v:e,l:'przód + przefalc'});
+    const B=axisB(P,'zesz',lvl,r,H,mB,!acr);
+    const tA=sum(A), tB=sum(B), Y=acr?tA:tB, need=acr?tB:tA, X=Math.max(need,Y);
+    const o={k,r,W,H,kind:'nz',face,flip:k===2&&acr,lvl,A,B,tA,tB,pages:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g}};
+    o.util=k*r*W*H/o.sh.area;
+    if(better(o,best))best=o;
+  }
+  return best;
+}
 function cardMt(P){
   const kind=st.mb, lvl=st.lvl, zs=kind==='zesz', cards=[], gaps=[];
   const sheet=(x,y)=>[Math.max(+x||0,+y||0),Math.min(+x||0,+y||0)];
@@ -492,10 +513,10 @@ function cardMt(P){
    cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm · główki +2 mm</div>`));}
   // naklejki: zeszytowa – rozkładówka 2 × szer. × wys.; klejona – strony parami, frezem do siebie
   if(st.eN){const[L,S]=sheet(P.m3x,P.m3y), C=[];
-   if(zs){for(let k=2;k<=10;k+=2)for(let r=1;r<=10;r++)for(const ac of['A','B']){const o=build(P,kind,lvl,k,r,P.w,P.h,ac);if(o)C.push({o,n:k*r/2})}}
+   if(zs){for(const k of[2,4])for(let r=1;r<=10;r++)for(const ac of['A','B']){const o=stickZ(P,lvl,k,r,P.w,P.h,ac);if(o)C.push({o,n:k*r/2})}}
    else for(let k=2;k<=10;k+=2)for(let r=1;r<=10;r++)for(const ac of['A','B']){const o=build(P,'klej',lvl,k,r,P.w,P.h,ac);if(o){o.kind='nk';C.push({o,n:k*r})}}
    const b=mtElem(P,L,S,C), n=b?b.n:0;
-   cards.push(block('Naklejki',L,S,b,pl(n,'naklejka','naklejki','naklejek')+(zs?` – rozkładówki ${fx(2*P.w)} × ${fx(P.h)}`:' – parami frezem do siebie (co druga obrócona o 180°)'),{A:zs?'naklejka (½ rozkładówki)':'naklejka',B:'naklejka'},zs?'':`<div class="fold">Naklejki parami frezem do siebie: co druga obrócona o 180° (strzałka wskazuje główkę), więc po rozcięciu każda ma frez po lewej i zadruk z przodu. Między parą ${fx(2*P.f)} mm frezu – jedno cięcie gilotyną.</div>`));}
+   cards.push(block('Naklejki',L,S,b,pl(n,'naklejka','naklejki','naklejek')+(zs?` – rozkładówki ${fx(2*P.w)} × ${fx(P.h)}`:' – parami frezem do siebie (co druga obrócona o 180°)'),{A:zs?'naklejka (½ rozkładówki)':'naklejka',B:'naklejka'},zs?`<div class="fold">Prawa strona każdej rozkładówki leży przy krawędzi arkusza – brzeg po rozcięciu daje <b>tylny przefalc ${fx(lipOf(b,L,S,P))} mm</b>${lipOf(b,L,S,P)>2*(st.lvl==='opt'?P.pf:8)?' (nadmiar ponad potrzebny przefalc można odciąć)':''}${b&&b.o.k===4?'; lewa rozkładówka obrócona o 180° (strzałki wskazują główkę)':''}.</div>`:`<div class="fold">Naklejki parami frezem do siebie: co druga obrócona o 180° (strzałka wskazuje główkę), więc po rozcięciu każda ma frez po lewej i zadruk z przodu. Między parą ${fx(2*P.f)} mm frezu – jedno cięcie gilotyną.</div>`));}
   // wszywka / wklejka
   if(st.eW){const[L,S]=sheet(P.m4x,P.m4y), np=Math.max(2,P.wp|0), C=[];
    for(let k=2;k<=10;k+=2)for(let r=1;r<=10;r++)for(const ac of['A','B']){const pg=2*k*r;if(pg%np)continue;const o=build(P,kind,lvl,k,r,P.w,P.h,ac);if(o)C.push({o,n:pg/np})}

@@ -274,7 +274,11 @@ gotowe do montażu.
   idzie na górę arkusza i po równo na boki – do odpadu.
 - **Zgodność wycinki głowy (rozcinki górnej):** środek, naklejki, wszywka/wklejka
   i okładka zeszytowa mają tę samą wycinkę główek; okładka klejona +2 mm na stronę.
-- Naklejki: zeszytowa – rozkładówka 2 × szer. × wys. Klejona – każda naklejka po rozcięciu ma
+- Naklejki zeszytowe: rozkładówka 2 × szer. × wys.; **prawa strona rozkładówki przy krawędzi arkusza**
+  – brzeg po rozcięciu daje **tylny przefalc** (min. 8 mm / opt. 10 mm + przód). Najwyżej dwie
+  rozkładówki w rzędzie; lewa obrócona o 180°, między nimi przody (2 × 3 / 2 × 5 mm).
+  Przy jednej rozkładówce prawa strona od strony większego nadmiaru papieru (góra arkusza).
+- Naklejki: Klejona – każda naklejka po rozcięciu ma
   **frez po lewej** (zadruk z przodu po otwarciu). Na arkuszu **parami frezem do siebie**: co druga
   naklejka obrócona o 180° (na rysunku strzałka wskazuje główkę), między parą 2 × frez (4 mm) – **jedno cięcie gilotyną**; między parami
   przód (2 × 3 / 2 × 8 mm).
