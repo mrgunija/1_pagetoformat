@@ -288,6 +288,9 @@ gotowe do montażu.
   prawy) i sprawdza, czy przy krawędziach, do których zwrócone są główki/stopki (także obróconych
   naklejek), jest co najmniej wycinka główki (min. 3 / opt. 4 mm). Góra arkusza ma zawsze martwe
   pole maszyny 8-kolorowej (≥ 11 / 13 mm), więc główki zwrócone do góry mają dość papieru.
+- **Naklejki drukowane jednostronnie:** łapki tylko na dole (11 / 13 mm), na górze arkusza
+  wystarczy margines „góra” (3 mm, jak przy okładce) – nie mniej niż wycinka przy tej krawędzi.
+  Np. 165 × 235, arkusz 700 × 500, optymalnie: klejona 8 naklejek (wcześniej 4), zeszytowa 4 (wcześniej 2).
 - Plakaty (wszywki rozkładane) – pominięte.
 
 Przykład: 165 × 235, klejona, minimalne – środek na 700 × 1000: składka 32 (4 × 4), od łapek
