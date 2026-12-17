@@ -287,13 +287,20 @@ function draw(o){
   for(let j=0;j<o.r;j++)for(let i=0;i<o.k;i++){
     const m=map(cols[i],rows[j],o.W,o.H);
     g+=`<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="var(--page)" stroke="var(--pageLine)" stroke-width="1"/>`;
-    if(o.kind==='nk'||o.kind==='nz'){ // strzałka w stronę główki
-      // frez po lewej w czytaniu: kierunek główki = kierunek „frez → przód” obrócony o 90° w lewo
-      const sg=o.kind==='nz'?((o.k===4&&i<2)||(o.k===2&&o.flip)?-1:1):(i%2===0?-1:1), f=sh.across==='A'?[0,sg]:[sg,0], hd=[f[1],-f[0]];
-      const cx=m.x+m.w/2, cy=m.y+m.h/2, L=Math.min(m.w,m.h)*0.32, hw=L*0.35;
+    if(!ak){ // strzałka w stronę główki
+      let hd;
+      if(o.kind==='nk'||o.kind==='nz'){ // frez po lewej w czytaniu: główka = „frez → przód” obrócone o 90° w lewo
+        const sg=o.kind==='nz'?((o.k===4&&i<2)||(o.k===2&&o.flip)?-1:1):(i%2===0?-1:1), f=sh.across==='A'?[0,sg]:[sg,0]; hd=[f[1],-f[0]];
+      }else{ // środki i okładki: rzędy parami główka do główki
+        const sg=j%2===0?1:-1; hd=sh.across==='A'?[sg,0]:[0,sg];
+      }
+      const boxes=o.kind==='ok'?[map(cols[i],rows[j],o.pw,o.H),map(cols[i]+o.pw+o.spine,rows[j],o.pw,o.H)]:[m]; // okładka: tył i przód
+      for(const mm of boxes){
+      const cx=mm.x+mm.w/2, cy=mm.y+mm.h/2, L=Math.min(mm.w,mm.h)*0.32, hw=L*0.35;
       const tip=[cx+hd[0]*L,cy+hd[1]*L], tail=[cx-hd[0]*L,cy-hd[1]*L], bx=tip[0]-hd[0]*hw, by=tip[1]-hd[1]*hw;
       const wing=[[bx-hd[1]*hw,by+hd[0]*hw],[bx+hd[1]*hw,by-hd[0]*hw]];
       g+=`<line x1="${tail[0]}" y1="${tail[1]}" x2="${tip[0]}" y2="${tip[1]}" stroke="var(--blueInk)" stroke-width="${L*0.1}" stroke-linecap="round"/><path d="M${wing[0]} L${tip} L${wing[1]}" fill="none" stroke="var(--blueInk)" stroke-width="${L*0.1}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
     }
     if(!ak&&o.kind!=='ok'&&o.kind!=='nk'&&o.kind!=='nz'&&o.r%2===0){ // główka: rzędy parami główka do główki
       const hb=j%2===0?rows[j]+o.H-3:rows[j], hm=map(cols[i]+6,hb,o.W-12,3);
@@ -323,7 +330,7 @@ function draw(o){
 }
 const cutLine=c=>`<line x1="${c.x}" y1="${c.y}" x2="${c.x+c.w}" y2="${c.y+c.h}" stroke="var(--bad)" stroke-width="3" stroke-dasharray="14 6"/>`;
 
-const legend=(ak,cut)=>`<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${ak?'':`<span><i style="background:var(--frez)"></i>frez</span><span><i style="background:var(--blueInk);opacity:.55"></i>główka strony</span><span>- - - złam (grzbiet)</span>`}${cut?'<span><i style="background:var(--bad)"></i>rozcięcie na 2 × 32</span>':''}</div>`;
+const legend=(ak,cut)=>`<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${ak?'':`<span><i style="background:var(--frez)"></i>frez</span><span><b style="color:var(--blueInk)">↑</b> / <i style="background:var(--blueInk);opacity:.55"></i>główka strony</span><span>- - - złam (grzbiet)</span>`}${cut?'<span><i style="background:var(--bad)"></i>rozcięcie na 2 × 32</span>':''}</div>`;
 const foldBox=p=>{const f=fold(p), pp=`${st.pap} ${fx(+st.gr||0)} g`;
   if(f.bad)return `<div class="fold warn">Falcowanie: ${pp} – ${f.txt}. Rozważ składkę 8 lub 16.</div>`;
   if(f.risky)return `<div class="fold warn">Falcowanie: ${pp} – składka 32 możliwa, ale nie zawsze. Bezpieczniej: arkusz rozcinany na 2 × 16.</div>`;
@@ -631,7 +638,7 @@ function cardOk(P){
   <div class="calc">${zs?`<div>okładka rozłożona: <code>2 × ${fx(P.w)} = ${fx(CW)} × ${fx(P.h)} mm</code> (bez grzbietu, wycinki jak w arkuszu środka – bez +2 mm)</div>`:`<div>okładka rozłożona: <code>2 × ${fx(P.w)} + ${fx(sp)} grzbiet = ${fx(CW)} × ${fx(P.h)} mm</code></div>
   <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div>`}
   <div>uszlachetnianie: <b>${(FIN[st.fin]||FIN.brak).t}</b> – góra arkusza ${fx(sel.sh.gT)}, łapki (dół) ${fx(sel.sh.gB)} mm, druk 5 kolorów z obracaniem przez mierzycę</div></div>
-  ${draw(sel)}<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${zs?'':'<span><i style="background:var(--frez);opacity:.35"></i>grzbiet okładki</span>'}</div>
+  ${draw(sel)}<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${zs?'':'<span><i style="background:var(--frez);opacity:.35"></i>grzbiet okładki</span>'}<span><b style="color:var(--blueInk)">↑</b> główka okładki</span></div>
   <div class="calc">${calcLines(sel)}</div>
   <table class="stack"><thead><tr><th>Okładek na arkuszu</th><th>Układ</th><th>Minimalny</th><th>Optymalny</th></tr></thead><tbody>${rows}</tbody></table>
   </section>`;

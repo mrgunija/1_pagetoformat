@@ -410,3 +410,5 @@ posiadanego arkusza (i kierunek włókna), a program odpowiada:
 - 2026-12-13: akcydens – wycinka 4 mm (minimalnie) / 6 mm (optymalnie).
 
 Następny krok: sprawdzenie F1 na prawdziwych zleceniach; potem F2 (arkusz optymalny).
+
+- **Strzałki główki (rysunki):** na każdej stronie środka, na każdej połowie okładki (tył i przód) oraz na naklejkach i wszywkach/wklejkach jest niebieska strzałka wskazująca główkę. Niebieskie paski przy główkach zostają. Akcydens nie ma strzałek. Ustalenie 2026-12-17.
