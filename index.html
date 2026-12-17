@@ -41,6 +41,11 @@ summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px;color:var(
 .tabs .wrap{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button{border:0;border-bottom:4px solid transparent;border-radius:0;background:none;font:600 18px "Space Grotesk",sans-serif;min-height:56px;padding:0 20px;color:var(--mute)}
 .tabs button[aria-pressed=true]{background:none;color:var(--blueInk);border-bottom-color:var(--blue)}
+.mt{display:grid;grid-template-columns:auto auto;gap:8px 14px;align-items:center}
+.mt .fmt span{font:500 16px Inter}.mtn{font-weight:600;font-size:15px;color:var(--ink);margin:0;display:flex;gap:6px;align-items:center}
+.mt input[type=checkbox]{width:20px;height:20px}.mtq{display:inline-flex;gap:4px;margin-left:6px}.mtq button{min-height:36px;font-size:13px;padding:0 8px}
+.rz{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.rz td{padding:3px 8px;border-bottom:1px solid var(--line)}.rz td.num{text-align:right;font-variant-numeric:tabular-nums}.rz tr.p td{color:var(--mute)}
+.rzw{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .params small{display:block;color:var(--mute);font-size:13px;max-width:200px}
 main .wrap{padding-block:22px 40px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px}
@@ -76,7 +81,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <h1>Format arkusza</h1>
 <p>druk offsetowy · maszyna do 720 × 1020 mm · włókno zgodne z grzbietem</p>
 </div></header>
-<nav class="tabs" aria-label="Rodzaj oprawy"><div class="wrap" id="job"><button data-j="klej" aria-pressed="true">Oprawa klejona</button><button data-j="zesz" aria-pressed="false">Oprawa zeszytowa</button><button data-j="ak" aria-pressed="false">Akcydens</button></div></nav>
+<nav class="tabs" aria-label="Rodzaj oprawy"><div class="wrap" id="job"><button data-j="klej" aria-pressed="true">Oprawa klejona</button><button data-j="zesz" aria-pressed="false">Oprawa zeszytowa</button><button data-j="ak" aria-pressed="false">Akcydens</button><button data-j="mt" aria-pressed="false">Rozpis montażowy</button></div></nav>
 
 <section class="inputs"><div class="wrap">
 <div id="partBox">
@@ -108,6 +113,17 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div class="fmt"><div class="seg" id="akm"><button data-a="min" aria-pressed="true">Najmniejszy arkusz</button><button data-a="sheet" aria-pressed="false">Zadany arkusz</button></div>
 <span id="akSheet" style="display:contents"><input id="sx" type="number" min="50" max="2000" step="1" value="1000" inputmode="decimal" aria-label="Arkusz – dłuższy bok"><span>×</span><input id="sy" type="number" min="50" max="2000" step="1" value="700" inputmode="decimal" aria-label="Arkusz – krótszy bok"></span></div>
 <div class="chips" id="akPre" style="margin-top:6px"></div>
+</div>
+<div id="mtBox" hidden>
+<label>Oprawa zlecenia</label>
+<div class="seg" id="mb"><button data-b="klej" aria-pressed="true">Klejona</button><button data-b="zesz" aria-pressed="false">Zeszytowa</button></div>
+<label style="margin-top:10px">Elementy i arkusze (dłuższy × krótszy bok, mm)</label>
+<div class="mt">
+<span class="mtn">Środek</span><span class="fmt"><input id="m1x" class="sm" type="number" min="100" step="1"><span>×</span><input id="m1y" class="sm" type="number" min="100" step="1"></span>
+<label class="mtn"><input type="checkbox" id="eC"> Okładka</label><span class="fmt"><input id="m2x" class="sm" type="number" min="100" step="1"><span>×</span><input id="m2y" class="sm" type="number" min="100" step="1"></span>
+<label class="mtn"><input type="checkbox" id="eN"> Naklejki</label><span class="fmt"><input id="m3x" class="sm" type="number" min="100" step="1"><span>×</span><input id="m3y" class="sm" type="number" min="100" step="1"><span class="mtq"><button type="button" data-n="610,430">61×43</button><button type="button" data-n="700,500">70×50</button></span></span>
+<label class="mtn"><input type="checkbox" id="eW"> <span id="wLab">Wklejka</span></label><span class="fmt"><input id="m4x" class="sm" type="number" min="100" step="1"><span>×</span><input id="m4y" class="sm" type="number" min="100" step="1"><input id="wp" class="sm" type="number" min="2" step="2" aria-label="Liczba stron"><span style="font:500 14px Inter">str.</span></span>
+</div>
 </div>
 <div id="lvlBox">
 <label>Arkusz</label>
@@ -145,8 +161,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','go','ag','ao','gr','obj','tk','ct','sx','sy'];
-const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:'half',fin:'brak',cb:'klej',job:'klej',part:'sr',akm:'min',sx:1000,sy:700,ct:3,mode:'sk',lvl:'min'};
+const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','go','ag','ao','gr','obj','tk','ct','sx','sy','m1x','m1y','m2x','m2y','m3x','m3y','m4x','m4y','wp'];
+const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:'half',fin:'brak',cb:'klej',job:'klej',part:'sr',akm:'min',sx:1000,sy:700,mb:'klej',eC:true,eN:false,eW:false,m1x:1000,m1y:700,m2x:700,m2y:500,m3x:610,m3y:430,m4x:700,m4y:500,wp:4,ct:3,mode:'sk',lvl:'min'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
 const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
@@ -169,7 +185,7 @@ const fx=n=>(Math.round(n*10)/10).toString().replace('.',',');
 let st={...DEF}, pick={zesz:null,klej:null,ak:null};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // rodzaj oprawy (zakładka) + element (środek / okładka) → tryb obliczeń
-function derive(){st.mode=st.job==='ak'?'ak':(st.part==='ok'?'ok':'sk');if(st.job!=='ak')st.cb=st.job}
+function derive(){st.mode=st.job==='ak'?'ak':st.job==='mt'?'mt':(st.part==='ok'?'ok':'sk');st.cb=st.job==='mt'?st.mb:st.job==='ak'?st.cb:st.job}
 
 /* Każda oś to ciąg odcinków: e – zewnętrzna krawędź, p – strona, s – grzbiet (frez), g – wycinka/rozcinka, c – rozcięcie arkusza.
    Oś A – w kierunku szerokości strony (k stron), oś B – w kierunku wysokości strony / grzbietu (r stron).
@@ -206,11 +222,12 @@ const sum=S=>S.reduce((a,x)=>a+x.v,0);
 const better=(o,b)=>!b||(o.sh.fits&&!b.sh.fits)||(o.sh.fits===b.sh.fits&&o.sh.area<b.sh.area);
 
 /* Martwe pole (g) leży wzdłuż dłuższych boków arkusza: oś, do której jest dodawane, daje krótszy bok. */
-function build(P,kind,lvl,k,r,W,H){
+function build(P,kind,lvl,k,r,W,H,only){
   let best=null;
   const opt=lvl==='opt', side=P.b, g=opt?P.go:P.g; // brzegi krótszych boków: z zasad wycinek, min. margines maszyny
   for(const across of ['A','B']){
     const mA=across==='A'?g:side, mB=across==='B'?g:side;
+    if(only&&across!==only)continue;
     const A=axisA(P,kind,lvl,k,W,mA,across==='A'), B=axisB(P,kind,lvl,r,H,mB,across==='B');
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
     const o={k,r,W,H,kind,lvl,A,B,tA,tB,pages:k*r*2,
@@ -414,6 +431,71 @@ function cardAkSheet(P){
   <table class="stack"><thead><tr><th>Arkusz</th><th>Użytki</th><th>Wykorzystanie</th></tr></thead><tbody>${rows}</tbody></table>
   </section>`;
 }
+
+/* Rozpis montażowy: zadany arkusz dla każdego elementu → rozmieszczenie i wycinki.
+   Wycinki min./opt. stałe (główki zgodne we wszystkich elementach; okładka klejona +2 mm),
+   łapki od dołu stałe, nadmiar papieru: góra arkusza i po równo na boki (odpad). */
+function fitOn(o,L,S){const ac=o.sh.across, tAc=ac==='A'?o.tA:o.tB, tOt=ac==='A'?o.tB:o.tA;return tAc<=S+1e-6&&tOt<=L+1e-6}
+function place(o,L,S,P){
+  const c={...o,A:o.A.map(x=>({...x})),B:o.B.map(x=>({...x}))}, ac=o.sh.across;
+  const Sac=ac==='A'?c.A:c.B, Sot=ac==='A'?c.B:c.A, tAc=ac==='A'?o.tA:o.tB, tOt=ac==='A'?o.tB:o.tA;
+  const ex=S-tAc, ey=L-tOt;
+  if(ex>0.05){Sac[0].v+=ex;Sac[0].l='góra arkusza'+(ex>=1?` (w tym ${fx(ex)} odpad)`:'')}
+  if(ey>0.05){Sot[0].v+=ey/2;Sot[Sot.length-1].v+=ey/2;Sot[0].l=Sot[Sot.length-1].l='brzeg'+(ey>=2?` (w tym ${fx(ey/2)} odpad)`:'')}
+  c.tA=sum(c.A);c.tB=sum(c.B);
+  c.sh={...o.sh,X:L,Y:S,pad:0,area:L*S,fits:S<=P.ms&&L<=P.ml,gT:o.sh.gT??o.sh.g,gB:o.sh.gB??o.sh.g};
+  c.waste={ex,ey};return c;
+}
+function rozpis(o,names){
+  const ac=o.sh.across, Sac=(ac==='A'?o.A:o.B).slice().reverse(), Sot=ac==='A'?o.B:o.A;
+  const nm=(x,ax)=>x.t==='p'?names[ax]:x.l;
+  const tab=(S,ax,title)=>{let pos=0;return `<div><b>${title}</b><table class="rz">${S.filter(x=>x.v>0.001).map(x=>{pos+=x.v;return `<tr class="${x.t==='p'?'p':''}"><td>${nm(x,ax)}</td><td class="num">${fx(x.v)}</td><td class="num">${fx(pos)}</td></tr>`}).join('')}</table></div>`};
+  return `<div class="rzw">${tab(Sac,ac,'Od łapek (dół → góra)')}${tab(Sot,ac==='A'?'B':'A','Od lewej do prawej')}</div><p class="note" style="margin:4px 0 0">kolumny: element · wymiar · pozycja końca od krawędzi [mm]</p>`;
+}
+function headGap(o){const B=o.B.filter(x=>x.t==='g'||x.t==='c');return B.length?B[0].v:null}
+function mtElem(P,L,S,cands){ // najlepszy kandydat mieszczący się na arkuszu: najwięcej użytków, potem najmniej odpadu
+  let best=null;for(const c of cands){if(!c||!fitOn(c.o,L,S))continue;if(!best||c.n>best.n||(c.n===best.n&&c.o.sh.area<best.o.sh.area))best=c}
+  return best;
+}
+function cardMt(P){
+  const kind=st.mb, lvl=st.lvl, zs=kind==='zesz', cards=[], gaps=[];
+  const sheet=(x,y)=>[Math.max(+x||0,+y||0),Math.min(+x||0,+y||0)];
+  const pl=(n,a,b,c)=>n===1?a:(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?b:c;
+  const head=(t,L,S)=>`<h2>${t}</h2><div class="other">arkusz <b>${fx(S)} × ${fx(L)} mm</b>${S<=P.ms&&L<=P.ml?'':' <span class="warn">– większy niż maszyna</span>'}</div>`;
+  const block=(t,L,S,best,unit,names,extra)=>{
+    if(!best)return `<section class="card">${head(t,L,S)}<p class="warn">Nie mieści się na tym arkuszu ani jeden układ.</p></section>`;
+    const o=place(best.o,L,S,P), hg=headGap(o);
+    if(hg!=null)gaps.push([t,hg]);
+    return `<section class="card">${head(t,L,S)}
+    <div class="big">${best.n} <small>${unit}</small></div>
+    <div class="facts"><span>układ <b>${best.o.k} × ${best.o.r}</b></span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(o))}</b></span>${hg!=null?`<span>wycinka główek <b>${fx(hg)} mm</b></span>`:''}<span>odpad: góra ${fx(o.waste.ex)}, boki 2 × ${fx(o.waste.ey/2)} mm</span></div>
+    ${extra||''}${draw(o)}${rozpis(o,names)}</section>`;
+  };
+  // środek
+  {const[L,S]=sheet(P.m1x,P.m1y), C=[];
+   for(const vs of LAY)for(const[k,r]of vs)for(const ac of['A','B']){const o=build(P,kind,lvl,k,r,P.w,P.h,ac);if(o)C.push({o,n:k*r*2})}
+   const b=mtElem(P,L,S,C);
+   cards.push(block(`Środek – oprawa ${zs?'zeszytowa':'klejona'}`,L,S,b,b?`${pl(b.n,'strona','strony','stron')} – składka ${b.n}-stronicowa`:'',{A:'strona',B:'strona'},''));}
+  // okładka
+  if(st.eC){const[L,S]=sheet(P.m2x,P.m2y), sp=zs?0:(P.obj/2)*(P.tk>0?P.tk:thick(st.pap,P.gr))+1.5, CW=2*P.w+sp, C=[];
+   for(let k=1;k<=6;k++)for(let r=1;r<=6;r++)for(const ac of['A','B']){const o=coverBuild(P,lvl,k,r,CW,P.h,ac);if(o){o.pw=P.w;o.spine=sp;C.push({o,n:k*r})}}
+   const b=mtElem(P,L,S,C), n=b?b.n:0;
+   cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm · główki +2 mm</div>`));}
+  // naklejki: zeszytowa – rozkładówka 2 × szer. × wys.; klejona – strony parami, frezem do siebie
+  if(st.eN){const[L,S]=sheet(P.m3x,P.m3y), C=[];
+   for(let k=2;k<=10;k+=2)for(let r=1;r<=10;r++)for(const ac of['A','B']){const o=build(P,kind,lvl,k,r,P.w,P.h,ac);if(o)C.push({o,n:zs?k*r/2:k*r})}
+   const b=mtElem(P,L,S,C), n=b?b.n:0;
+   cards.push(block('Naklejki',L,S,b,pl(n,'naklejka','naklejki','naklejek')+(zs?` – rozkładówki ${fx(2*P.w)} × ${fx(P.h)}`:' – strony parami, frezem do siebie'),{A:zs?'naklejka (½ rozkładówki)':'naklejka',B:'naklejka'}));}
+  // wszywka / wklejka
+  if(st.eW){const[L,S]=sheet(P.m4x,P.m4y), np=Math.max(2,P.wp|0), C=[];
+   for(let k=2;k<=10;k+=2)for(let r=1;r<=10;r++)for(const ac of['A','B']){const pg=2*k*r;if(pg%np)continue;const o=build(P,kind,lvl,k,r,P.w,P.h,ac);if(o)C.push({o,n:pg/np})}
+   const b=mtElem(P,L,S,C), t=zs?'Wszywka':'Wklejka';
+   const n=b?b.n:0;cards.push(block(`${t} – ${np} str.`,L,S,b,(zs?pl(n,'wszywka','wszywki','wszywek'):pl(n,'wklejka','wklejki','wklejek'))+' na arkuszu',{A:'strona',B:'strona'}));}
+  const g0=gaps.length?gaps[0][1]:null;
+  const sum1=`<section class="card"><h2>Zgodność wycinek główek</h2><table class="stack"><thead><tr><th>Element</th><th>Wycinka główek</th><th>Względem środka</th></tr></thead><tbody>${gaps.map(([t,v])=>`<tr><td>${t}</td><td>${fx(v)} mm</td><td>${v===g0?'zgodna':`${v>g0?'+':''}${fx(v-g0)} mm${t.startsWith('Okładka')&&!zs?' (okładka klejona +2 mm na stronę)':''}`}</td></tr>`).join('')}</tbody></table>
+  <p class="note">Wycinki między elementami są stałe (${lvl==='opt'?'optymalne':'minimalne'}); łapki liczone od dołu arkusza. Nadmiar papieru idzie na górę arkusza i po równo na boki – do odpadu.</p></section>`;
+  return cards.join('')+(gaps.length>1?sum1:'');
+}
 /* Okładka oprawy klejonej: rozłożona = 2 × szerokość strony + grzbiet; grzbiet = kartki × grubość kartki + 1,5 mm.
    Wycinki jak w arkuszu środka (min. / opt.), góra i dół okładki +2 mm. Włókno równolegle do grzbietu. */
 // średnia grubość kartki [mm] wg gramatury (wartości orientacyjne, interpolacja liniowa)
@@ -430,13 +512,14 @@ const FIN={
   folia:{t:'folia',top:[8,10],side:[8,10]},
   spot:{t:'folia + lakier UV wybiórczy',top:[8,10],side:[8,10],grip:[18,20]}};
 const HALF={short:510,long:720}; // pół formatu: arkusz zwykle od 430 × 610 do 510 × 720 – połowa użytków pełnego formatu
-function coverBuild(P,lvl,k,r,CW,H){
+function coverBuild(P,lvl,k,r,CW,H,only){
   const opt=lvl==='opt', F=FIN[st.fin]||FIN.brak, zs=st.cb==='zesz', add=zs?0:2, hl=zs?'główka':'główka (+2 mm)', wl=zs?'wycinka':'wycinka (+2 mm)';
   const face=opt?(zs?P.mz:P.so):P.s, he=(opt?P.ho/2:P.s)+add;
   const gB=F.grip?F.grip[opt?1:0]:(opt?P.go:P.g), gT=F.top?F.top[opt?1:0]:P.ct, side=Math.max(P.b,F.side?F.side[opt?1:0]:0), g=gB;
   let best=null;
   for(const across of ['A','B']){
     // oś "across" (krótszy bok arkusza): góra = gT, dół = łapki gB; druga oś: boki
+    if(only&&across!==only)continue;
     const tr=across==='A'?face:he, trl=across==='A'?'spad':hl, otr=across==='A'?he:face, otrl=across==='A'?hl:'spad';
     const eT=Math.max(tr,gT), eBt=Math.max(tr,gB), eS=Math.max(otr,side);
     const top={t:'e',v:eT,l:eT===gT&&gT>tr?'góra arkusza':trl}, bot={t:'e',v:eBt,l:eBt===gB&&gB>tr?'łapki':trl}, sd={t:'e',v:eS,l:eS===side&&side>otr?'margines boczny':otrl};
@@ -484,6 +567,7 @@ function render(){
   const out=$('out');
   if(P.w<=0||P.h<=0){out.innerHTML='<p class="warn">Podaj format strony.</p>';return}
   if(st.mode==='ak'){out.innerHTML=st.akm==='sheet'?cardAkSheet(P):cardAk(P);return save()}
+  if(st.mode==='mt'){out.innerHTML=cardMt(P);return save()}
   if(st.mode==='ok'){out.innerHTML=cardOk(P);return save()}
   // składki: grzbiet zawsze wzdłuż wysokości strony (druga liczba formatu)
   P.spineTxt=`grzbiet wzdłuż boku strony <b>${fx(P.h)}</b>${P.h<P.w?' (oprawa wzdłuż krótszego boku)':''}`;
@@ -497,10 +581,15 @@ function sync(){
   derive();
   for(const b of $('job').children)b.setAttribute('aria-pressed',b.dataset.j===st.job);
   for(const b of $('part').children)b.setAttribute('aria-pressed',b.dataset.q===st.part);
-  $('partBox').hidden=st.job==='ak';
+  $('partBox').hidden=st.job==='ak'||st.job==='mt';
+  $('mtBox').hidden=st.mode!=='mt';
+  for(const b of $('mb').children)b.setAttribute('aria-pressed',b.dataset.b===st.mb);
+  for(const id of ['eC','eN','eW'])$(id).checked=!!st[id];
+  $('wLab').textContent=st.mb==='zesz'?'Wszywka':'Wklejka';
+  $('cov').style.display=st.mode==='mt'?'none':'';
   for(const b of $('pap').children)b.setAttribute('aria-pressed',b.dataset.p===st.pap);
   $('papBox').hidden=st.mode==='ak';
-  $('covBox').hidden=st.mode!=='ok';
+  $('covBox').hidden=!(st.mode==='ok'||(st.mode==='mt'&&st.eC));
   $('akBox').hidden=st.mode!=='ak';
   for(const b of $('akm').children)b.setAttribute('aria-pressed',b.dataset.a===st.akm);
   $('akSheet').style.display=$('akPre').style.display=st.akm==='sheet'?'':'none';
@@ -520,12 +609,15 @@ $('job').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('akm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.akm=b.dataset.a;sync();render()});
 $('akPre').innerHTML=AKS.map(([a,b])=>`<button type="button" data-x="${b}" data-y="${a}">${a}×${b}</button>`).join('');
 $('akPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.sx=+b.dataset.x;st.sy=+b.dataset.y;sync();render()});
+$('mb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.mb=b.dataset.b;sync();render()});
+for(const id of ['eC','eN','eW'])$(id).addEventListener('change',()=>{st[id]=$(id).checked;sync();render()});
+document.querySelector('.mtq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const[x,y]=b.dataset.n.split(',');st.m3x=+x;st.m3y=+y;st.eN=true;sync();render()});
 $('part').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.part=b.dataset.q;sync();render()});
 $('fin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.fin=b.dataset.f;sync();render()});
 $('cov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.cov=b.dataset.c;sync();render()});
 $('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lvl=b.dataset.l;sync();render()});
 for(const k of NUM)$(k).addEventListener('input',()=>{st[k]=$(k).value;clearPick();sync();render()});
-$('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,job:st.job,part:st.part,lvl:st.lvl,akm:st.akm,sx:st.sx,sy:st.sy,pap:st.pap,gr:st.gr,obj:st.obj,tk:st.tk,cov:st.cov,fin:st.fin};sync();render()});
+$('reset').addEventListener('click',()=>{st={...DEF,w:st.w,h:st.h,job:st.job,part:st.part,lvl:st.lvl,akm:st.akm,mb:st.mb,eC:st.eC,eN:st.eN,eW:st.eW,m1x:st.m1x,m1y:st.m1y,m2x:st.m2x,m2y:st.m2y,m3x:st.m3x,m3y:st.m3y,m4x:st.m4x,m4y:st.m4y,wp:st.wp,sx:st.sx,sy:st.sy,pap:st.pap,gr:st.gr,obj:st.obj,tk:st.tk,cov:st.cov,fin:st.fin};sync();render()});
 $('out').addEventListener('click',e=>{const q=e.target.closest('tr[data-sx]');if(q){st.sx=+q.dataset.sx;st.sy=+q.dataset.sy;sync();render();return}const c=e.target.closest('tr[data-c]');if(c){st.cov=c.dataset.c;sync();render();return}const t=e.target.closest('[data-k]');if(!t)return;pick[t.dataset.k]=+t.dataset.p;render()});
 sync();render();
 }

@@ -263,6 +263,25 @@ falcerek, przekrawacza).
   wykorzystanie arkusza, zysk względem najlepszego układu jednolitego i porównanie z innymi arkuszami.
 - Przykład: 148 × 210 na 700 × 1000 → 19 użytków (15 + 4 obrócone); jednolicie 18 (6 × 3).
 
+### F5 – Rozpis montażowy *(zrobione 2026-12-17 – zakładka „Rozpis montażowy”)*
+Odwrotny kierunek: **zadany arkusz** dla każdego elementu zlecenia → rozmieszczenie i wycinki
+gotowe do montażu.
+- Elementy: **środek** (zawsze), **okładka**, **naklejki**, **wszywka** (zeszytowa) /
+  **wklejka** (klejona) o zadanej liczbie stron (zwykle 4–8). Każdy na własnym arkuszu
+  (naklejki zwykle 610 × 430 lub 700 × 500).
+- Na arkuszu: największa składka / najwięcej użytków, które się mieszczą.
+- **Wycinki stałe** (minimalne lub optymalne), **łapki od dołu stałe**; nadmiar papieru
+  idzie na górę arkusza i po równo na boki – do odpadu.
+- **Zgodność wycinki głowy (rozcinki górnej):** środek, naklejki, wszywka/wklejka
+  i okładka zeszytowa mają tę samą wycinkę główek; okładka klejona +2 mm na stronę.
+- Naklejki: zeszytowa – rozkładówka 2 × szer. × wys.; klejona – strony parami, frezem do siebie.
+- Wynik: rysunek i **rozpis** po obu osiach (element · wymiar · pozycja od krawędzi):
+  od łapek (dół → góra) oraz od lewej do prawej.
+- Plakaty (wszywki rozkładane) – pominięte.
+
+Przykład: 165 × 235, klejona, minimalne – środek na 700 × 1000: składka 32 (4 × 4), od łapek
+11 · 165 · 4 · 165 · 6 · 165 · 4 · 165 · góra 15 (4 odpadu); od lewej 21 · 235 · 6 · 235 · 6 · 235 · 6 · 235 · 21.
+
 ### F4 – Arkusz okładkowy (oprawa klejona) *(zrobione 2026-12-14 – tryb „Okładka (klejona)”)*
 - Dane: format strony, **objętość środka** (liczba stron), papier i gramatura środka,
   opcjonalnie **grubość kartki wpisana ręcznie**, liczba okładek na arkuszu.
