@@ -487,6 +487,16 @@ function stickZ(P,lvl,k,r,W,H,only){
   }
   return best;
 }
+
+/* Kontrola brzegów: główki i stopki skrajnych rzędów muszą mieć przy krawędzi arkusza co najmniej wycinkę główki
+   (min. 3 / opt. 4 mm; okładka klejona +2). Obrócone naklejki mają główki przy obu krawędziach osi B. */
+function edgeCheck(o){
+  const ac=o.sh.across, Sac=ac==='A'?o.A:o.B, Sot=ac==='A'?o.B:o.A, hg=headGap(o), need=hg!=null?hg/2:null;
+  const E={dół:Sac[Sac.length-1].v,góra:Sac[0].v,lewy:Sot[0].v,prawy:Sot[Sot.length-1].v};
+  const hEdges=ac==='B'?['dół','góra']:['lewy','prawy'];
+  const bad=need!=null?hEdges.filter(k=>E[k]<need-1e-6):[];
+  return `<div class="fold">Brzegi arkusza: dół (łapki) <b>${fx(E.dół)}</b> · góra <b>${fx(E.góra)}</b> · lewy <b>${fx(E.lewy)}</b> · prawy <b>${fx(E.prawy)}</b> mm${need!=null?` – główki/stopki przy krawędzi (${hEdges.join(', ')}) wymagają ≥ ${fx(need)} mm: ${bad.length?`<span class="warn">za mało: ${bad.join(', ')}</span>`:'✓ wystarczy'}`:''}</div>`;
+}
 function cardMt(P){
   const kind=st.mb, lvl=st.lvl, zs=kind==='zesz', cards=[], gaps=[];
   const sheet=(x,y)=>[Math.max(+x||0,+y||0),Math.min(+x||0,+y||0)];
@@ -499,7 +509,7 @@ function cardMt(P){
     return `<section class="card">${head(t,L,S)}
     <div class="big">${best.n} <small>${unit}</small></div>
     <div class="facts"><span>układ <b>${best.o.k} × ${best.o.r}</b></span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(o))}</b></span>${hg!=null?`<span>wycinka główek <b>${fx(hg)} mm</b></span>`:''}<span>odpad: góra ${fx(o.waste.ex)}, boki 2 × ${fx(o.waste.ey/2)} mm</span></div>
-    ${extra||''}${draw(o)}${rozpis(o,names)}</section>`;
+    ${extra||''}${edgeCheck(o)}${draw(o)}${rozpis(o,names)}</section>`;
   };
   // środek
   {const[L,S]=sheet(P.m1x,P.m1y), C=[];
