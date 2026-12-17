@@ -284,6 +284,11 @@ gotowe do montażu.
   przód (2 × 3 / 2 × 8 mm).
 - Wynik: rysunek i **rozpis** po obu osiach (element · wymiar · pozycja od krawędzi):
   od łapek (dół → góra) oraz od lewej do prawej.
+- **Poziom optymalny na zadanym arkuszu:** liczba stron / użytków **jak przy minimalnym** (nigdy
+  mniejsza składka tylko dla wycinek). Wycinki powiększane w obrębie arkusza – najpierw między
+  elementami, potem brzegi – najwyżej do wartości optymalnych, zaokrąglone w dół do 0,5 mm;
+  osobno dla każdej osi. Np. 165 × 235 zeszytowa na 700 × 1000: składka 32, rozcinka 18 mm
+  (zamiast 6), wycinka główek 8 mm (optymalna).
 - **Kontrola brzegów:** przy każdym elemencie program podaje brzegi arkusza (dół = łapki, góra, lewy,
   prawy) i sprawdza, czy przy krawędziach, do których zwrócone są główki/stopki (także obróconych
   naklejek), jest co najmniej wycinka główki (min. 3 / opt. 4 mm). Góra arkusza ma zawsze martwe
