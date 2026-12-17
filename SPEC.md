@@ -276,7 +276,7 @@ gotowe do montażu.
   i okładka zeszytowa mają tę samą wycinkę główek; okładka klejona +2 mm na stronę.
 - Naklejki: zeszytowa – rozkładówka 2 × szer. × wys. Klejona – każda naklejka po rozcięciu ma
   **frez po lewej** (zadruk z przodu po otwarciu). Na arkuszu **parami frezem do siebie**: co druga
-  naklejka obrócona o 180°, między parą 2 × frez (4 mm) – **jedno cięcie gilotyną**; między parami
+  naklejka obrócona o 180° (na rysunku strzałka wskazuje główkę), między parą 2 × frez (4 mm) – **jedno cięcie gilotyną**; między parami
   przód (2 × 3 / 2 × 8 mm).
 - Wynik: rysunek i **rozpis** po obu osiach (element · wymiar · pozycja od krawędzi):
   od łapek (dół → góra) oraz od lewej do prawej.
