@@ -512,7 +512,7 @@ function equalize(X,av){
    trzymają się o pfT (10 mm) więcej – przefalc nie maleje, gdy rosną przody. */
 function lipDist(X,av,pfT,pfM){
   const R=X.map(x=>({...x})), F=[];
-  R.forEach((x,i)=>{const lip=/przefalc/.test(x.l||'');if(x.t==='e')F.push([i,1,lip]);else if(x.t==='g'||x.t==='c')F.push([i,2,lip])});
+  R.forEach((x,i)=>{const lip=/\+ przefalc|z przefalcem/.test(x.l||'');if(x.t==='e')F.push([i,1,lip]);else if(x.t==='g'||x.t==='c')F.push([i,2,lip])});
   const mn=F.map(([i,w])=>R[i].v/w);
   if(pfM){const top=Math.max(...F.map((x,n)=>x[2]?mn[n]:-1e9))-pfM;F.forEach((x,n)=>{if(!x[2]&&mn[n]<top){mn[n]=top;R[x[0]].v=x[1]*top}})}
   const rest=av-sum(R);
@@ -523,8 +523,16 @@ function lipDist(X,av,pfT,pfM){
 }
 // przefalc okładki zeszytowej: najmniejsza różnica przód z przefalcem – przód tej samej rozkładówki
 function lipOfCover(A){const side=[];for(let i=1;i<A.length-1;i+=2){const lo=A[i-1], up=A[i+1], t=(x,k)=>x.t==='e'?x.v:x.v/2;
-  side.push([t(lo),/przefalc/.test(lo.l||''),t(up),/przefalc/.test(up.l||'')])}
+  side.push([t(lo),/\+ przefalc|z przefalcem/.test(lo.l||''),t(up),/\+ przefalc|z przefalcem/.test(up.l||'')])}
   const d=side.map(([a,la,b,lb])=>la&&!lb?a-b:lb&&!la?b-a:0);return [Math.min(...d),Math.max(...d)]}
+// opis przefalcu okładki zeszytowej: tył zawsze dłuższy niż przód; < 8 mm – wyraźne ostrzeżenie; cel P.pf; maks. P.pfx
+function lipMsg(A,P){const[lp,lx]=lipOfCover(A), M=P.pfx||13, v=`<b>${fx(lp)}${lx>lp+0.05?'–'+fx(lx):''} mm</b>`;
+  const t=lp<=1e-6?`<span class="warn">⚠ Przefalc okładki ${v} – tył nie jest dłuższy od przodu!</span>`
+   :lp<8-1e-6?`<span class="warn">⚠ Przefalc okładki tylko ${v} – poniżej 8 mm, to już nie jest klasyczny przefalc (tył dłuższy, ale za mało).</span>`
+   :lx>M+1e-6?`Przefalc okładki ${v} <span class="warn">– za duży (maks. ${fx(M)} mm)</span>`
+   :lp<P.pf-1e-6?`Przefalc okładki ${v} (tył dłuższy; celujemy w ok. ${fx(P.pf)} mm, maks. ${fx(M)})`
+   :`Przefalc okładki ${v} ✓ (tył dłuższy; maks. ${fx(M)})`;
+  return `<div class="fold">${t}</div>`}
 function spread(o0,o1,L,S,P,cap){
   const ac=o0.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, f=x=>Math.floor(x*2+1e-9)/2;
   const ok1=o1&&o1.A.length===o0.A.length&&o1.B.length===o0.B.length, base=ok1?o1:o0;
@@ -650,7 +658,7 @@ function cardMt(P){
   cards.push(block(`Środek – oprawa ${zs?'zeszytowa':'klejona'}`,L1,S1,in1,in1?`${pl(in1.n,'strona','strony','stron')} – składka ${in1.n}-stronicowa`:'',{A:'strona',B:'strona'},`<div class="fold">Druk 8 kolorów: łapki u góry i u dołu takie same (min. ${fx(P.g)} mm). Wolny papier po równo na marginesy wszystkich stron: główki i stopki${zs?'':', przody'} (brzeg = jeden margines, wycinka = dwa). Złożona składka (brutto, z brzegami arkusza): główka <b>${fx(sg.h)} mm</b>, stopka <b>${fx(sg.f)} mm</b>.</div>`));
   // okładka
   if(st.eC){const[L,S]=sheet(P.m2x,P.m2y), b=cvB, n=b?b.n:0;
-   cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},(zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm</div>`)+(zs&&b?(()=>{const[lp,lx]=lipOfCover(b.o.A), M=P.pfx||13;return `<div class="fold">Przefalc okładki: <b>${fx(lp)}${lx>lp+0.05?'–'+fx(lx):''} mm</b>${lp<6-1e-6?' <span class="warn">– za mało (min. 6 mm)</span>':lx>M+1e-6?` <span class="warn">– za duży (maks. ${fx(M)} mm)</span>`:lp<P.pf-1e-6?` (celujemy w ok. ${fx(P.pf)} mm, maks. ${fx(M)})`:` ✓ (maks. ${fx(M)})`}</div>`})():'')+(cvReq?`<div class="fold">Główka okładki ≥ <b>${fx(cvReq.h)} mm</b>, stopka ≥ <b>${fx(cvReq.f)} mm</b> – tyle, ile zostaje ze złożonej składki środka${zs?'':' + 2 mm'} (brzegi arkusza środka, np. łapki, też się wliczają).</div>`:'')+cvNote));}
+   cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},(zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm</div>`)+(zs&&b?lipMsg(b.o.A,P):'')+(cvReq?`<div class="fold">Główka okładki ≥ <b>${fx(cvReq.h)} mm</b>, stopka ≥ <b>${fx(cvReq.f)} mm</b> – tyle, ile zostaje ze złożonej składki środka${zs?'':' + 2 mm'} (brzegi arkusza środka, np. łapki, też się wliczają).</div>`:'')+cvNote));}
   // naklejki: zeszytowa – rozkładówka 2 × szer. × wys.; klejona – strony parami, frezem do siebie
   if(st.eN){const[L,S]=sheet(P.m3x,P.m3y), C=[];
    if(zs){for(const k of[2,4])for(let r=1;r<=10;r++)for(const ac of['A','B']){const o=mk(lv=>{const x=stickZ(P,lv,k,r,P.w,P.h,ac);return x&&relaxTop(x,P,lv)},L,S);if(o)C.push({o,n:k*r/2})}}
@@ -715,8 +723,9 @@ function coverBuild(P,lvl,k,r,CW,H,only,req){
     A.push(across==='A'?bot:{...sd});if(!req)B.push(across==='B'?bot:{...sd});
     if(zs){const fl=face+(opt?P.pf:8), L=A.length-1;A[L]={...A[L],v:Math.max(A[L].v,fl)};A[L].l=A[L].v===fl?'przód + przefalc':A[L].l+' (z przefalcem)';
       // przefalc nie większy niż maksymalny: przody bez przefalcu podnosimy, gdy brzeg z przefalcem jest duży (np. łapki 18–20 mm)
-      const lipT=A.filter(x=>/przefalc/.test(x.l||'')).map(x=>x.t==='e'?x.v:x.v/2), mf=Math.max(...lipT)-(P.pfx||13);
-      if(mf>0)A.forEach((x,i)=>{if(/przefalc/.test(x.l||''))return;if(x.t==='e'&&x.v<mf)A[i]={...x,v:mf,l:'przód (maks. przefalc)'};else if(x.t==='g'&&x.v<2*mf)A[i]={...x,v:2*mf,l:'spad (maks. przefalc)'}});}
+      const lipT=A.filter(x=>/\+ przefalc|z przefalcem/.test(x.l||'')).map(x=>x.t==='e'?x.v:x.v/2), mf=Math.max(...lipT)-(P.pfx||13);
+      if(mf>0)A.forEach((x,i)=>{if(/\+ przefalc|z przefalcem/.test(x.l||''))return;if(x.t==='e'&&x.v<mf)A[i]={...x,v:mf,l:'przód (maks. przefalc)'};else if(x.t==='g'&&x.v<2*mf)A[i]={...x,v:2*mf,l:'spad (maks. przefalc)'}});
+      if(mf>0){const lm=opt?P.pf:8;A.forEach((x,i)=>{if(!/\+ przefalc|z przefalcem/.test(x.l||''))return;const w=x.t==='e'?1:2;if(x.v<w*(mf+lm))A[i]={...x,v:w*(mf+lm)}})}}
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
     const o={k,r,W:CW,H,kind:'ok',zs,lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};
     o.util=k*r*CW*H/o.sh.area;
@@ -751,7 +760,7 @@ function cardOk(P){
   <div class="facts"><span><b>${cv==='full'?'Pełny format':'Pół formatu'}: ${sel.n} ${okW(sel.n)}</b> na arkuszu (${sel.k} × ${sel.r})${cv==='half'?` – arkusz do ${HALF.short} × ${HALF.long} (pełny format: ${nFull})`:''}</span>${lipNote(cv)}<span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}${cv==='half'&&sel.sh.fits&&!inHalf(sel)?`<span class="warn">większy niż typowe pół formatu (do ${HALF.short} × ${HALF.long})</span>`:''}</div>
   <div class="calc">${zs?`<div>okładka rozłożona: <code>2 × ${fx(P.w)} = ${fx(CW)} × ${fx(P.h)} mm</code> (bez grzbietu, wycinki jak w arkuszu środka – bez +2 mm)</div>`:`<div>okładka rozłożona: <code>2 × ${fx(P.w)} + ${fx(sp)} grzbiet = ${fx(CW)} × ${fx(P.h)} mm</code></div>
   <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div>`}
-  <div>uszlachetnianie: <b>${(FIN[st.fin]||FIN.brak).t}</b> – góra arkusza ${fx(sel.sh.gT)}, łapki (dół) ${fx(sel.sh.gB)} mm, druk 5 kolorów z obracaniem przez mierzycę</div></div>
+  ${zs?lipMsg(sel.A,P).replace('class="fold"','style="margin:4px 0"'):''}<div>uszlachetnianie: <b>${(FIN[st.fin]||FIN.brak).t}</b> – góra arkusza ${fx(sel.sh.gT)}, łapki (dół) ${fx(sel.sh.gB)} mm, druk 5 kolorów z obracaniem przez mierzycę</div></div>
   ${draw(sel)}<div class="legend"><span><i style="background:var(--dead)"></i>martwe pole maszyny</span>${zs?'':'<span><i style="background:var(--frez);opacity:.35"></i>grzbiet okładki</span>'}<span><b style="color:var(--blueInk)">↑</b> główka okładki</span></div>
   <div class="calc">${calcLines(sel)}</div>
   <table class="stack"><thead><tr><th>Okładek na arkuszu</th><th>Układ</th><th>Minimalny</th><th>Optymalny</th></tr></thead><tbody>${rows}</tbody></table>
