@@ -140,6 +140,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div><label for="b">Margines krótszych boków</label><input class="sm" id="b" type="number" min="0" step="0.5" value="3"><small>każdy</small></div>
 <div><label for="ms">Maszyna – krótszy bok</label><input class="sm" id="ms" type="number" min="100" step="1" value="720"></div>
 <div><label for="cy">Zadruk po obwodzie cylindra</label><input class="sm" id="cy" type="number" min="100" step="1" value="696"><small>guma 700, realnie ok. 696</small></div>
+<div><label for="cx">Obwód cylindra – maksimum</label><input class="sm" id="cx" type="number" min="100" step="1" value="700"><small>powyżej 696 – z ostrzeżeniem</small></div>
 <div><label for="ml">Maszyna – dłuższy bok</label><input class="sm" id="ml" type="number" min="100" step="1" value="1020"></div>
 </div>
 <div class="params"><b style="width:100%;font-size:14px">Arkusz optymalny</b>
@@ -163,8 +164,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const NUM=['cy','w','h','s','f','g','b','ms','ml','so','ho','mz','pf','pfx','go','ag','ao','gr','obj','tk','ct','sx','sy','m1x','m1y','m2x','m2y','m3x','m3y','m4x','m4y','wp'];
-const DEF={cy:696,w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,pfx:13,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:'half',fin:'brak',cb:'klej',job:'klej',part:'sr',akm:'min',sx:1000,sy:700,mb:'klej',eC:true,eN:false,eW:false,m1x:1000,m1y:700,m2x:700,m2y:500,m3x:610,m3y:430,m4x:700,m4y:500,wp:4,ct:3,mode:'sk',lvl:'min'};
+const NUM=['cy','cx','w','h','s','f','g','b','ms','ml','so','ho','mz','pf','pfx','go','ag','ao','gr','obj','tk','ct','sx','sy','m1x','m1y','m2x','m2y','m3x','m3y','m4x','m4y','wp'];
+const DEF={cy:696,cx:700,w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,pfx:13,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:'half',fin:'brak',cb:'klej',job:'klej',part:'sr',akm:'min',sx:1000,sy:700,mb:'klej',eC:true,eN:false,eW:false,m1x:1000,m1y:700,m2x:700,m2y:500,m3x:610,m3y:430,m4x:700,m4y:500,wp:4,ct:3,mode:'sk',lvl:'min'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
 const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
@@ -223,7 +224,9 @@ function axisB(P,kind,lvl,r,H,mB,acr){
 const sum=S=>S.reduce((a,x)=>a+x.v,0);
 /* Obwód cylindra: na osi łapek (krótszy bok arkusza) strony i wycinki między łapkami muszą się zmieścić w zadruku cylindra (ok. 696 mm). */
 const cylLen=o=>{const S=o.sh.across==='A'?o.A:o.B;return sum(S)-S[0].v-S[S.length-1].v};
-const cylOK=(o,P)=>cylLen(o)<=(P.cy||696)+1e-6;
+const cylOK=(o,P)=>cylLen(o)<=(P.cx||700)+1e-6;
+// 696–700: dopuszczalne, ale trzeba uprzedzić maszynistę
+const cylWarn=(o,P)=>{const c=cylLen(o), a=P.cy||696;return c>a+1e-6&&c<=(P.cx||700)+1e-6?`<div class="fold"><span class="warn">⚠ Zadruk po obwodzie cylindra ${fx(c)} mm – więcej niż ${fx(a)} mm. Uprzedź maszynistę i sprawdź, czy obecnie da się drukować więcej niż ${fx(a)} mm.</span></div>`:''};
 // na zadanym arkuszu: gdy zadruk przekracza obwód, wycinki wracają w stronę minimalnych, a papier idzie na łapki
 function capCyl(R,X0,C){const n=R.length-1, ex=sum(R)-R[0].v-R[n].v-C;if(ex<=1e-9)return R;
   let red=0;R.forEach((x,i)=>{if(i>0&&i<n&&(x.t==='g'||x.t==='c'))red+=x.v-X0[i].v});
@@ -367,7 +370,7 @@ function card(title,key,P){
   return `<section class="card"><h2>${title}</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${dim(oth)} mm</b>${oth.sh.fits?'':' (nie mieści się w maszynie)'}</div>
-  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${note(sel.pages)} (${sel.k} × ${sel.r})${isBest?' – największa w maszynie':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span>${sel.pf>0?`<span>przefalc <b>${fx(sel.pf)} mm</b></span>`:sel.pf<0?'<span>arkusz <b>na równo</b> (przód przy łapkach, bez przefalcu)</span>':''}<span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>
+  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${note(sel.pages)} (${sel.k} × ${sel.r})${isBest?' – największa w maszynie':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span>${sel.pf>0?`<span>przefalc <b>${fx(sel.pf)} mm</b></span>`:sel.pf<0?'<span>arkusz <b>na równo</b> (przód przy łapkach, bez przefalcu)</span>':''}<span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>${cylWarn(sel,P)}
   ${foldBox(sel.pages)}
   ${alt?`<div class="alt">Do rozważenia: <button type="button" data-k="${key}" data-p="${alt.pages}">składka ${alt.pages} → ${dim(alt)} mm</button></div>`:''}
   ${draw(sel)}${legend(false,sel.pages===64)}
@@ -386,7 +389,7 @@ function cardAk(P){
   return `<section class="card"><h2>Akcydens – bez oprawy</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${oth?dim(oth)+' mm':'nie mieści się w maszynie'}</b></div>
-  <div class="facts"><span><b>${sel.n} użytków</b> (${sel.k} × ${sel.r}${sel.rot?', użytki obrócone':''})${sel===best?' – najwięcej w maszynie':''}</span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span><span>kierunek włókna dowolny</span></div>
+  <div class="facts"><span><b>${sel.n} użytków</b> (${sel.k} × ${sel.r}${sel.rot?', użytki obrócone':''})${sel===best?' – najwięcej w maszynie':''}</span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span><span>kierunek włókna dowolny</span></div>${cylWarn(sel,P)}
   ${draw(sel)}${legend(true)}
   <div class="calc">${calcLines(sel)}</div>
   </section><section class="card"><h2>Liczba użytków</h2>
@@ -645,7 +648,7 @@ function cardMt(P){
     return `<section class="card">${head(t,L,S)}
     <div class="big">${best.n} <small>${unit}</small></div>
     <div class="facts"><span>układ <b>${best.o.k} × ${best.o.r}</b></span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(o))}</b></span>${hg!=null?`<span>wycinka główek <b>${fx(hg)} mm</b></span>`:''}${o.waste.ex+o.waste.ey>0.05?`<span>odpad: góra ${fx(o.waste.ex)}, boki 2 × ${fx(o.waste.ey/2)} mm</span>`:''}</div>
-    ${lvl==='opt'&&best.o.t!=null&&best.o.t<1?`<div class="fold">Optymalne wycinki nie mieszczą się na tym arkuszu – zachowano ${best.n} ${unit.split(' ')[0]}, a wycinki powiększono w obrębie arkusza (oś łapek ${Math.round(best.o.tt[0]*100)}%, oś boczna ${Math.round(best.o.tt[1]*100)}% drogi od minimalnych do optymalnych – zob. rozpis).</div>`:''}${extra||''}${edgeCheck(o)}${draw(o)}${rozpis(o,names)}</section>`;
+    ${lvl==='opt'&&best.o.t!=null&&best.o.t<1?`<div class="fold">Optymalne wycinki nie mieszczą się na tym arkuszu – zachowano ${best.n} ${unit.split(' ')[0]}, a wycinki powiększono w obrębie arkusza (oś łapek ${Math.round(best.o.tt[0]*100)}%, oś boczna ${Math.round(best.o.tt[1]*100)}% drogi od minimalnych do optymalnych – zob. rozpis).</div>`:''}${extra||''}${cylWarn(o,P)}${edgeCheck(o)}${draw(o)}${rozpis(o,names)}</section>`;
   };
   // środek
   const sp8=(b,L,S,cap)=>b&&{...b,o:spread(b.f('min'),b.f('opt'),L,S,P,cap)};
@@ -769,7 +772,8 @@ function cardOk(P){
   return `<section class="card"><h2>Okładka – oprawa ${zs?'zeszytowa':'klejona'}</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${dim(oth)} mm</b>${oth.sh.fits?'':' (nie mieści się w maszynie)'}</div>
-  <div class="facts"><span><b>${cv==='full'?'Pełny format':'Pół formatu'}: ${sel.n} ${okW(sel.n)}</b> na arkuszu (${sel.k} × ${sel.r})${cv==='half'?` – arkusz do ${HALF.short} × ${HALF.long} (pełny format: ${nFull})`:''}</span>${lipNote(cv)}<span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}${cv==='half'&&sel.sh.fits&&!inHalf(sel)?`<span class="warn">większy niż typowe pół formatu (do ${HALF.short} × ${HALF.long})</span>`:''}</div>
+  <div class="facts"><span><b>${cv==='full'?'Pełny format':'Pół formatu'}: ${sel.n} ${okW(sel.n)}</b> na arkuszu (${sel.k} × ${sel.r})${cv==='half'?` – arkusz do ${HALF.short} × ${HALF.long} (pełny format: ${nFull})`:''}</span>${lipNote(cv)}<span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}${cv==='half'&&sel.sh.fits&&!inHalf(sel)?`<span class="warn">większy niż typowe pół formatu (do ${HALF.short} × ${HALF.long})</span>`:''}</div>  ${cylWarn(sel,P)}
+
   <div class="calc">${zs?`<div>okładka rozłożona: <code>2 × ${fx(P.w)} = ${fx(CW)} × ${fx(P.h)} mm</code> (bez grzbietu, wycinki jak w arkuszu środka – bez +2 mm)</div>`:`<div>okładka rozłożona: <code>2 × ${fx(P.w)} + ${fx(sp)} grzbiet = ${fx(CW)} × ${fx(P.h)} mm</code></div>
   <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div>`}
   ${zs?lipMsg(sel.A,P).replace('class="fold"','style="margin:4px 0"'):''}<div>uszlachetnianie: <b>${(FIN[st.fin]||FIN.brak).t}</b> – góra arkusza ${fx(sel.sh.gT)}, łapki (dół) ${fx(sel.sh.gB)} mm, druk 5 kolorów z obracaniem przez mierzycę</div></div>
