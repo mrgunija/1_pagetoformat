@@ -675,6 +675,11 @@ function coverBuild(P,lvl,k,r,CW,H,only,req){
     const top={t:'e',v:eT,l:eT===gT&&gT>tr?'góra arkusza':trl}, bot={t:'e',v:eBt,l:eBt===gB&&gB>tr?'łapki':trl}, sd={t:'e',v:eS,l:eS===side&&side>otr?'margines boczny':otrl};
     const A=across==='A'?[top]:[sd], B=across==='B'?[top]:[sd];
     for(let i=0;i<k;i++){A.push({t:'p',v:CW});if(i<k-1)A.push({t:'g',v:2*face,l:'spad'})}
+    if(zs){ // przefalc okładki zeszytowej: przód z przefalcem przy krawędzi arkusza (łapki), dwie rozkładówki przefalcami na zewnątrz
+      const fl=face+(opt?P.pf:8), lipR=i=>(k-1-i)%2===0;
+      for(let i=0;i<k-1;i++)if(lipR(i))A[2*i+2]={t:'g',v:2*fl,l:'przody + przefalc'};
+      if(!lipR(0)){A[0]={...A[0],v:Math.max(A[0].v,fl)};A[0].l=A[0].v===fl?'przód + przefalc':A[0].l+' (z przefalcem)'}
+          }
     if(req){ // okładka do złożonej składki: główka i stopka o „add” większe niż w składce; rzędy na przemian, wybór lepszego ułożenia
       let bestB=null;
       for(const fl of[0,1]){const hu=j=>(j%2===0)!==!!fl, lo=j=>hu(j)?req.f:req.h, up=j=>hu(j)?req.h:req.f, Bx=[];
@@ -686,6 +691,7 @@ function coverBuild(P,lvl,k,r,CW,H,only,req){
       B.length=0;B.push(...bestB);
     }else for(let j=0;j<r;j++){B.push({t:'p',v:H});if(j<r-1)B.push({t:'g',v:2*he,l:wl})}
     A.push(across==='A'?bot:{...sd});if(!req)B.push(across==='B'?bot:{...sd});
+    if(zs){const fl=face+(opt?P.pf:8), L=A.length-1;A[L]={...A[L],v:Math.max(A[L].v,fl)};A[L].l=A[L].v===fl?'przód + przefalc':A[L].l+' (z przefalcem)'}
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
     const o={k,r,W:CW,H,kind:'ok',lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};
     o.util=k*r*CW*H/o.sh.area;
@@ -697,14 +703,14 @@ function cardOk(P){
   if(st.cb!=='zesz'&&P.obj<=0)return '<p class="warn">Podaj objętość środka (liczbę stron).</p>';
   const zs=st.cb==='zesz', auto=thick(st.pap,P.gr), t=P.tk>0?P.tk:auto, leaves=P.obj/2, sp=zs?0:leaves*t+1.5, CW=2*P.w+sp;
   const LAYS=n=>{const L=[];for(let k=1;k<=n;k++)if(n%k===0)L.push([k,n/k]);return L};
-  const res=(n,lvl)=>LAYS(n).map(([k,r])=>{const o=coverBuild(P,lvl,k,r,CW,P.h);o.pw=P.w;o.spine=sp;return o}).reduce((b,o)=>better(o,b)?o:b,null);
+  const res=(n,lvl,hf)=>LAYS(n).flatMap(([k,r])=>['A','B'].map(ac=>{const o=coverBuild(P,lvl,k,r,CW,P.h,ac);if(o){o.pw=P.w;o.spine=sp}return o})).filter(o=>o&&(!hf||(o.sh.Y<=HALF.short&&o.sh.X<=HALF.long))).reduce((b,o)=>better(o,b)?o:b,null);
   // pełny format: najwięcej okładek w maszynie; pół formatu: najwyżej połowa z tego, na arkuszu do 510 × 720
   const inHalf=o=>o.sh.Y<=HALF.short&&o.sh.X<=HALF.long;
   const NS=[...Array(24).keys()].map(i=>24-i);
   const nFull=NS.find(n=>res(n,'min').sh.fits);
   if(!nFull)return `<section class="card"><h2>Okładka</h2><p class="warn">Okładka ${fx(CW)} × ${fx(P.h)} mm nie mieści się w maszynie.</p></section>`;
-  const nHalf=NS.find(n=>n<=Math.floor(nFull/2)&&inHalf(res(n,'min')))||Math.max(1,Math.floor(nFull/2)), N={full:nFull,half:nHalf}, cv=st.cov==='full'?'full':'half';
-  const R={full:{min:res(nFull,'min'),opt:res(nFull,'opt')},half:{min:res(nHalf,'min'),opt:res(nHalf,'opt')}};
+  const nHalf=NS.find(n=>n<=Math.floor(nFull/2)&&res(n,'min',1))||Math.max(1,Math.floor(nFull/2)), N={full:nFull,half:nHalf}, cv=st.cov==='full'?'full':'half';
+  const R={full:{min:res(nFull,'min'),opt:res(nFull,'opt')},half:{min:res(nHalf,'min',1)||res(nHalf,'min'),opt:res(nHalf,'opt',1)||res(nHalf,'opt')}};
   const opt=st.lvl==='opt', sel=R[cv][st.lvl], oth=R[cv][opt?'min':'opt'];
   const okW=n=>n===1?'okładka':(n>=2&&n<=4)?'okładki':'okładek';
   const rows=['full','half'].map(c=>`<tr data-c="${c}" class="${c===cv?'sel':''}"><td>${c==='full'?'pełny format':'pół formatu'} – ${N[c]} ${okW(N[c])}</td><td>${R[c][st.lvl].k} × ${R[c][st.lvl].r}</td><td class="num">${dimT(R[c].min)}</td><td class="num">${dimT(R[c].opt)}</td></tr>`).join('');
