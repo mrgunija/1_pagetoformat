@@ -504,6 +504,16 @@ function spread(o0,o1,L,S,P,cap){
     let d=0;X0.forEach((x,i)=>{if(inn(x))d+=tgt(x,i)-x.v});
     const t=d>1e-9?Math.max(0,Math.min(1,(av-sum(X0))/d)):1;
     const R=X0.map((x,i)=>inn(x)?{...(X1?X1[i]:x),v:x.v+f(t*(tgt(x,i)-x.v))}:{...x});
+    if(isB){ // oś główek: reszta równo na stopki (brzegi i wycinki stopka–stopka) – złożona składka ma wtedy jak najmniejszą stopkę
+      const r=o0.r, F=[[0,1]]; // [indeks, 1 = brzeg (cała wartość), 2 = wycinka (stopka = połowa)]
+      for(let j=1;j<r-1;j+=2)F.push([2*j+2,2]);
+      if((r-1)%2===1)F.push([R.length-1,1]);
+      const rest=av-sum(R), tr=([i,w])=>R[i].v/w, cost=m=>F.reduce((a,x)=>a+x[1]*Math.max(0,m-tr(x)),0);
+      if(rest>1e-9){let lo=0,hi=1e4;for(let it=0;it<80;it++){const m=(lo+hi)/2;if(cost(m)>rest)hi=m;else lo=m}
+        for(const x of F){const[i,w]=x;R[i].v=w*Math.max(tr(x),lo)}}
+      for(const[i,w]of F){if(w===2)R[i].l='wycinka (stopki)';else if(grip)R[i].l='łapki';else R[i].l=R[i].v>X0[i].v+0.25?'brzeg (stopka)':R[i].l}
+      return [R,t];
+    }
     const ei=[0,R.length-1], de=ei.map(i=>X1?Math.max(0,X1[i].v-X0[i].v):0), ds=de[0]+de[1];
     const t2=ds>1e-9?Math.max(0,Math.min(1,(av-sum(R))/ds)):0;
     ei.forEach((i,j)=>{R[i].v=X0[i].v+f(t2*de[j]);if(X1&&t2>0)R[i].l=X1[i].l});
@@ -514,6 +524,14 @@ function spread(o0,o1,L,S,P,cap){
   const grA=ac==='A';
   const [A,ta]=ax(o0.A,ok1?o1.A:null,avA,false,grA), [B,tb]=ax(o0.B,ok1?o1.B:null,avB,true,!grA);
   return {...base,A,B,tA:sum(A),tB:sum(B),t:Math.min(ta,tb),tt:grA?[ta,tb]:[tb,ta],face:o0.face,sh:{...o0.sh}};
+}
+/* Złożona składka środka: co zostaje przy główce i stopce (brzegi arkusza – łapki/margines – też się wliczają).
+   Rzędy na przemian: parzyste główką „w górę” osi B. Wynik: największa główka i stopka w składce. */
+function sigTrims(o){
+  const B=o.B, r=o.r; let h=0,f=0;
+  for(let j=0;j<r;j++){const lo=j===0?B[0].v:B[2*j].v/2, up=j===r-1?B[B.length-1].v:B[2*j+2].v/2, hu=j%2===0;
+    h=Math.max(h,hu?up:lo);f=Math.max(f,hu?lo:up)}
+  return {h,f};
 }
 function mtElem(P,L,S,cands){ // najlepszy kandydat mieszczący się na arkuszu: najwięcej użytków, potem najmniej odpadu
   let best=null;for(const c of cands){if(!c||!fitOn(c.o,L,S))continue;const tt=x=>x.o.t??1;if(!best||c.n>best.n||(c.n===best.n&&(tt(c)>tt(best)+1e-9||(Math.abs(tt(c)-tt(best))<1e-9&&c.o.sh.area<best.o.sh.area))))best=c}
@@ -580,20 +598,21 @@ function cardMt(P){
   const[L1,S1]=sheet(P.m1x,P.m1y), C1=[];
   for(const vs of LAY)for(const[k,r]of vs)for(const ac of['A','B']){const fn=lv=>build(P,kind,lv,k,r,P.w,P.h,ac), o=mk(fn,L1,S1);if(o)C1.push({o,n:k*r*2,f:fn})}
   const b1=mtElem(P,L1,S1,C1);
-  let in1=sp8(b1,L1,S1,null), hIn=in1?headGap(in1.o):null, cvB=null, cvNote='';
-  // okładka: ta sama wycinka główek co środek (klejona +2 mm na stronę) – jeśli się nie mieści, wycinkę środka zmniejszamy
+  const in1=sp8(b1,L1,S1,null), hIn=in1?headGap(in1.o):null, sg=in1?sigTrims(in1.o):null, add=zs?0:2;
+  let cvB=null, cvNote='', cvReq=null;
   const sp=zs?0:(P.obj/2)*(P.tk>0?P.tk:thick(st.pap,P.gr))+1.5, CW=2*P.w+sp;
-  if(st.eC){const[L,S]=sheet(P.m2x,P.m2y), cands=heO=>{const C=[];for(let k=1;k<=6;k++)for(let r=1;r<=6;r++)for(const ac of['A','B']){const o=mk(lv=>coverBuild(P,lv,k,r,CW,P.h,ac,heO),L,S);if(o){o.pw=P.w;o.spine=sp;C.push({o,n:k*r})}}return C};
-   const b0=mtElem(P,L,S,cands(null));cvB=b0;
-   if(b0&&hIn!=null&&b0.o.r>1){
-     let h=hIn;for(;h>=2*P.s-1e-9;h-=0.5){const b=mtElem(P,L,S,cands(h/2).filter(c=>c.n===b0.n));if(b){cvB=b;break}}
-     if(h<hIn-1e-9&&h>=2*P.s-1e-9){in1=sp8(b1,L1,S1,h);cvNote=`wycinkę główek środka ograniczono do ${fx(h)} mm, żeby okładka (${fx(h+(zs?0:4))} mm) zmieściła się na swoim arkuszu`}
-     hIn=headGap(in1.o);
+  // okładka: główka i stopka = to, co zostaje ze złożonej składki środka (+2 mm w klejonej)
+  if(st.eC&&sg){const[L,S]=sheet(P.m2x,P.m2y), req={h:sg.h+add,f:sg.f+add};cvReq=req;
+   const cands=rq=>{const C=[];for(let k=1;k<=6;k++)for(let r=1;r<=6;r++)for(const ac of['A','B']){const o=mk(lv=>coverBuild(P,lv,k,r,CW,P.h,ac,rq),L,S);if(o){o.pw=P.w;o.spine=sp;C.push({o,n:k*r})}}return C};
+   const free=mtElem(P,L,S,cands(null));cvB=mtElem(P,L,S,cands(req));
+   if(free&&(!cvB||cvB.n<free.n)){
+     const need=mtElem(P,9999,9999,cands(req).filter(c=>c.n===free.n));
+     cvNote=`<div class="fold"><span class="warn">Okładka musi mieć główkę ${fx(req.h)} i stopkę ${fx(req.f)} mm (składka środka ${fx(sg.h)} / ${fx(sg.f)}${add?' + 2':''}) – na tym arkuszu mieści się ${cvB?cvB.n:0} zamiast ${free.n} okładek.</span>${need?` Dla ${free.n} okładek potrzebny arkusz co najmniej <b>${fx(Math.min(need.o.tA,need.o.tB))} × ${fx(Math.max(need.o.tA,need.o.tB))} mm</b> – albo większy papier okładkowy, albo mniejszy (przycięty) arkusz środka.`:''}</div>`;
    }}
-  cards.push(block(`Środek – oprawa ${zs?'zeszytowa':'klejona'}`,L1,S1,in1,in1?`${pl(in1.n,'strona','strony','stron')} – składka ${in1.n}-stronicowa`:'',{A:'strona',B:'strona'},`<div class="fold">Druk 8 kolorów: łapki u góry i u dołu takie same (min. ${fx(P.g)} mm). Wolne miejsce najpierw na wycinki (najwyżej do optymalnych, wycinka główek zgodna z okładką), reszta po równo na brzegi.${cvNote?' '+cvNote+'.':''}</div>`));
+  cards.push(block(`Środek – oprawa ${zs?'zeszytowa':'klejona'}`,L1,S1,in1,in1?`${pl(in1.n,'strona','strony','stron')} – składka ${in1.n}-stronicowa`:'',{A:'strona',B:'strona'},`<div class="fold">Druk 8 kolorów: łapki u góry i u dołu takie same (min. ${fx(P.g)} mm). Wolne miejsce najpierw na wycinki (najwyżej do optymalnych), reszta równo na stopki (brzegi i wycinka stopka–stopka), żeby złożona składka miała jak najmniejszą stopkę. Złożona składka (brutto, z brzegami arkusza): główka <b>${fx(sg.h)} mm</b>, stopka <b>${fx(sg.f)} mm</b>.</div>`));
   // okładka
   if(st.eC){const[L,S]=sheet(P.m2x,P.m2y), b=cvB, n=b?b.n:0;
-   cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm · główki +2 mm</div>`));}
+   cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},(zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm</div>`)+(cvReq?`<div class="fold">Główka okładki ≥ <b>${fx(cvReq.h)} mm</b>, stopka ≥ <b>${fx(cvReq.f)} mm</b> – tyle, ile zostaje ze złożonej składki środka${zs?'':' + 2 mm'} (brzegi arkusza środka, np. łapki, też się wliczają).</div>`:'')+cvNote));}
   // naklejki: zeszytowa – rozkładówka 2 × szer. × wys.; klejona – strony parami, frezem do siebie
   if(st.eN){const[L,S]=sheet(P.m3x,P.m3y), C=[];
    if(zs){for(const k of[2,4])for(let r=1;r<=10;r++)for(const ac of['A','B']){const o=mk(lv=>{const x=stickZ(P,lv,k,r,P.w,P.h,ac);return x&&relaxTop(x,P,lv)},L,S);if(o)C.push({o,n:k*r/2})}}
@@ -607,7 +626,7 @@ function cardMt(P){
    const n=b?b.n:0;cards.push(block(`${t} – ${np} str.`,L,S,b,(zs?pl(n,'wszywka','wszywki','wszywek'):pl(n,'wklejka','wklejki','wklejek'))+' na arkuszu',{A:'strona',B:'strona'}));}
   const g0=gaps.length?gaps[0][1]:null;
   const sum1=`<section class="card"><h2>Zgodność wycinek główek</h2><table class="stack"><thead><tr><th>Element</th><th>Wycinka główek</th><th>Względem środka</th></tr></thead><tbody>${gaps.map(([t,v])=>`<tr><td>${t}</td><td>${fx(v)} mm</td><td>${v===g0?'zgodna':`${v>g0?'+':''}${fx(v-g0)} mm${t.startsWith('Okładka')&&!zs?' (okładka klejona +2 mm na stronę)':''}`}</td></tr>`).join('')}</tbody></table>
-  <p class="note">Łapki liczone od dołu arkusza. Środek i wszywka/wklejka: wolne miejsce na wycinki (do optymalnych), reszta po równo na brzegi, łapki góra = dół. Okładka i naklejki: nadmiar na górę arkusza i po równo na boki.</p></section>`;
+  <p class="note">Łapki liczone od dołu arkusza. Środek i wszywka/wklejka: wolne miejsce na wycinki (do optymalnych), reszta równo na stopki, łapki góra = dół. Okładka: główka i stopka jak w złożonej składce środka (klejona +2 mm). Naklejki: nadmiar na górę arkusza i po równo na boki.</p></section>`;
   return cards.join('')+(gaps.length>1?sum1:'');
 }
 /* Okładka oprawy klejonej: rozłożona = 2 × szerokość strony + grzbiet; grzbiet = kartki × grubość kartki + 1,5 mm.
@@ -626,9 +645,9 @@ const FIN={
   folia:{t:'folia',top:[8,10],side:[8,10]},
   spot:{t:'folia + lakier UV wybiórczy',top:[8,10],side:[8,10],grip:[18,20]}};
 const HALF={short:510,long:720}; // pół formatu: arkusz zwykle od 430 × 610 do 510 × 720 – połowa użytków pełnego formatu
-function coverBuild(P,lvl,k,r,CW,H,only,heO){
+function coverBuild(P,lvl,k,r,CW,H,only,req){
   const opt=lvl==='opt', F=FIN[st.fin]||FIN.brak, zs=st.cb==='zesz', add=zs?0:2, hl=zs?'główka':'główka (+2 mm)', wl=zs?'wycinka':'wycinka (+2 mm)';
-  const face=opt?(zs?P.mz:P.so):P.s, he=(heO!=null?heO:(opt?P.ho/2:P.s))+add;
+  const face=opt?(zs?P.mz:P.so):P.s, he=(opt?P.ho/2:P.s)+add;
   const gB=F.grip?F.grip[opt?1:0]:(opt?P.go:P.g), gT=F.top?F.top[opt?1:0]:P.ct, side=Math.max(P.b,F.side?F.side[opt?1:0]:0), g=gB;
   let best=null;
   for(const across of ['A','B']){
@@ -639,8 +658,17 @@ function coverBuild(P,lvl,k,r,CW,H,only,heO){
     const top={t:'e',v:eT,l:eT===gT&&gT>tr?'góra arkusza':trl}, bot={t:'e',v:eBt,l:eBt===gB&&gB>tr?'łapki':trl}, sd={t:'e',v:eS,l:eS===side&&side>otr?'margines boczny':otrl};
     const A=across==='A'?[top]:[sd], B=across==='B'?[top]:[sd];
     for(let i=0;i<k;i++){A.push({t:'p',v:CW});if(i<k-1)A.push({t:'g',v:2*face,l:'spad'})}
-    for(let j=0;j<r;j++){B.push({t:'p',v:H});if(j<r-1)B.push({t:'g',v:2*he,l:wl})}
-    A.push(across==='A'?bot:{...sd});B.push(across==='B'?bot:{...sd});
+    if(req){ // okładka do złożonej składki: główka i stopka o „add” większe niż w składce; rzędy na przemian, wybór lepszego ułożenia
+      let bestB=null;
+      for(const fl of[0,1]){const hu=j=>(j%2===0)!==!!fl, lo=j=>hu(j)?req.f:req.h, up=j=>hu(j)?req.h:req.f, Bx=[];
+        const mT=across==='B'?gT:side, mBt=across==='B'?gB:side, eT=Math.max(up(r-1),mT), eB=Math.max(lo(0),mBt);
+        Bx.push({t:'e',v:eT,l:eT===mT&&mT>up(r-1)?(across==='B'?'góra arkusza':'margines boczny'):(hu(r-1)?'główka':'stopka')});
+        for(let j=r-1;j>=0;j--){Bx.push({t:'p',v:H});if(j>0)Bx.push({t:'g',v:lo(j)+up(j-1),l:hu(j)?'wycinka (stopki)':'wycinka (główki)'})}
+        Bx.push({t:'e',v:eB,l:eB===mBt&&mBt>lo(0)?(across==='B'?'łapki':'margines boczny'):(hu(0)?'stopka':'główka')});
+        if(!bestB||sum(Bx)<sum(bestB))bestB=Bx}
+      B.length=0;B.push(...bestB);
+    }else for(let j=0;j<r;j++){B.push({t:'p',v:H});if(j<r-1)B.push({t:'g',v:2*he,l:wl})}
+    A.push(across==='A'?bot:{...sd});if(!req)B.push(across==='B'?bot:{...sd});
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
     const o={k,r,W:CW,H,kind:'ok',lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};
     o.util=k*r*CW*H/o.sh.area;
