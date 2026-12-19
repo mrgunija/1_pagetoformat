@@ -495,6 +495,16 @@ function blend(o0,o1,L,S){
 /* Środek i wszywka/wklejka na zadanym arkuszu (maszyna 8-kolorowa, łapki góra i dół): liczba stron jak przy minimalnym,
    wolne miejsce najpierw na wycinki – najwyżej do optymalnych (wycinka główek najwyżej cap, zgodnie z okładką),
    potem brzegi do optymalnych, a reszta po równo na oba brzegi każdej osi. */
+/* Wolny papier po równo na wszystkie marginesy stron osi: brzeg = jeden margines, wycinka = dwa (po połowie).
+   Frez i strony stałe; żaden margines nie spada poniżej obecnego (minimum, np. łapki 11 mm). */
+function equalize(X,av){
+  const R=X.map(x=>({...x})), F=[];
+  R.forEach((x,i)=>{if(x.t==='e')F.push([i,1]);else if(x.t==='g'||x.t==='c')F.push([i,2])});
+  const rest=av-sum(R), tr=([i,w])=>R[i].v/w, cost=m=>F.reduce((a,x)=>a+x[1]*Math.max(0,m-tr(x)),0);
+  if(rest>1e-9&&F.length){let lo=0,hi=1e4;for(let it=0;it<80;it++){const m=(lo+hi)/2;if(cost(m)>rest)hi=m;else lo=m}
+    const m0=F.map(tr);F.forEach((x,n)=>{R[x[0]].v=x[1]*Math.max(m0[n],lo)})}
+  return R;
+}
 function spread(o0,o1,L,S,P,cap){
   const ac=o0.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, f=x=>Math.floor(x*2+1e-9)/2;
   const ok1=o1&&o1.A.length===o0.A.length&&o1.B.length===o0.B.length, base=ok1?o1:o0;
@@ -504,7 +514,11 @@ function spread(o0,o1,L,S,P,cap){
     let d=0;X0.forEach((x,i)=>{if(inn(x))d+=tgt(x,i)-x.v});
     const t=d>1e-9?Math.max(0,Math.min(1,(av-sum(X0))/d)):1;
     const R=X0.map((x,i)=>inn(x)?{...(X1?X1[i]:x),v:x.v+f(t*(tgt(x,i)-x.v))}:{...x});
-    if(isB){ // oś główek: reszta równo na stopki (brzegi i wycinki stopka–stopka) – złożona składka ma wtedy jak najmniejszą stopkę
+    if(isB||o0.kind==='klej'){ // po równo na wszystkie marginesy stron (główki i stopki; w klejonej także przody)
+      const Q=equalize(X0,av);if(grip){Q[0].l=Q[Q.length-1].l='łapki'}
+      return [Q,1];
+    }
+    if(false){ // (stare) oś główek: reszta równo na stopki (brzegi i wycinki stopka–stopka) – złożona składka ma wtedy jak najmniejszą stopkę
       const r=o0.r, F=[[0,1]]; // [indeks, 1 = brzeg (cała wartość), 2 = wycinka (stopka = połowa)]
       for(let j=1;j<r-1;j+=2)F.push([2*j+2,2]);
       if((r-1)%2===1)F.push([R.length-1,1]);
@@ -605,11 +619,14 @@ function cardMt(P){
   if(st.eC&&sg){const[L,S]=sheet(P.m2x,P.m2y), req={h:sg.h+add,f:sg.f+add};cvReq=req;
    const cands=rq=>{const C=[];for(let k=1;k<=6;k++)for(let r=1;r<=6;r++)for(const ac of['A','B']){const o=mk(lv=>coverBuild(P,lv,k,r,CW,P.h,ac,rq),L,S);if(o){o.pw=P.w;o.spine=sp;C.push({o,n:k*r})}}return C};
    const free=mtElem(P,L,S,cands(null));cvB=mtElem(P,L,S,cands(req));
+   if(cvB){const o=cvB.o, ac=o.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, A=equalize(o.A,avA), B=o.B.map(x=>({...x})), ex=avB-sum(B);
+     if(ex>1e-9){B[0].v+=ex/2;B[B.length-1].v+=ex/2;B[0].l+=` (+${fx(ex/2)})`;B[B.length-1].l+=` (+${fx(ex/2)})`}
+     cvB={...cvB,o:{...o,A,B,tA:sum(A),tB:sum(B)}}}
    if(free&&(!cvB||cvB.n<free.n)){
      const need=mtElem(P,9999,9999,cands(req).filter(c=>c.n===free.n));
      cvNote=`<div class="fold"><span class="warn">Okładka musi mieć główkę ${fx(req.h)} i stopkę ${fx(req.f)} mm (składka środka ${fx(sg.h)} / ${fx(sg.f)}${add?' + 2':''}) – na tym arkuszu mieści się ${cvB?cvB.n:0} zamiast ${free.n} okładek.</span>${need?` Dla ${free.n} okładek potrzebny arkusz co najmniej <b>${fx(Math.min(need.o.tA,need.o.tB))} × ${fx(Math.max(need.o.tA,need.o.tB))} mm</b> – albo większy papier okładkowy, albo mniejszy (przycięty) arkusz środka.`:''}</div>`;
    }}
-  cards.push(block(`Środek – oprawa ${zs?'zeszytowa':'klejona'}`,L1,S1,in1,in1?`${pl(in1.n,'strona','strony','stron')} – składka ${in1.n}-stronicowa`:'',{A:'strona',B:'strona'},`<div class="fold">Druk 8 kolorów: łapki u góry i u dołu takie same (min. ${fx(P.g)} mm). Wolne miejsce najpierw na wycinki (najwyżej do optymalnych), reszta równo na stopki (brzegi i wycinka stopka–stopka), żeby złożona składka miała jak najmniejszą stopkę. Złożona składka (brutto, z brzegami arkusza): główka <b>${fx(sg.h)} mm</b>, stopka <b>${fx(sg.f)} mm</b>.</div>`));
+  cards.push(block(`Środek – oprawa ${zs?'zeszytowa':'klejona'}`,L1,S1,in1,in1?`${pl(in1.n,'strona','strony','stron')} – składka ${in1.n}-stronicowa`:'',{A:'strona',B:'strona'},`<div class="fold">Druk 8 kolorów: łapki u góry i u dołu takie same (min. ${fx(P.g)} mm). Wolny papier po równo na marginesy wszystkich stron: główki i stopki${zs?'':', przody'} (brzeg = jeden margines, wycinka = dwa). Złożona składka (brutto, z brzegami arkusza): główka <b>${fx(sg.h)} mm</b>, stopka <b>${fx(sg.f)} mm</b>.</div>`));
   // okładka
   if(st.eC){const[L,S]=sheet(P.m2x,P.m2y), b=cvB, n=b?b.n:0;
    cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},(zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm</div>`)+(cvReq?`<div class="fold">Główka okładki ≥ <b>${fx(cvReq.h)} mm</b>, stopka ≥ <b>${fx(cvReq.f)} mm</b> – tyle, ile zostaje ze złożonej składki środka${zs?'':' + 2 mm'} (brzegi arkusza środka, np. łapki, też się wliczają).</div>`:'')+cvNote));}
@@ -626,7 +643,7 @@ function cardMt(P){
    const n=b?b.n:0;cards.push(block(`${t} – ${np} str.`,L,S,b,(zs?pl(n,'wszywka','wszywki','wszywek'):pl(n,'wklejka','wklejki','wklejek'))+' na arkuszu',{A:'strona',B:'strona'}));}
   const g0=gaps.length?gaps[0][1]:null;
   const sum1=`<section class="card"><h2>Zgodność wycinek główek</h2><table class="stack"><thead><tr><th>Element</th><th>Wycinka główek</th><th>Względem środka</th></tr></thead><tbody>${gaps.map(([t,v])=>`<tr><td>${t}</td><td>${fx(v)} mm</td><td>${v===g0?'zgodna':`${v>g0?'+':''}${fx(v-g0)} mm${t.startsWith('Okładka')&&!zs?' (okładka klejona +2 mm na stronę)':''}`}</td></tr>`).join('')}</tbody></table>
-  <p class="note">Łapki liczone od dołu arkusza. Środek i wszywka/wklejka: wolne miejsce na wycinki (do optymalnych), reszta równo na stopki, łapki góra = dół. Okładka: główka i stopka jak w złożonej składce środka (klejona +2 mm). Naklejki: nadmiar na górę arkusza i po równo na boki.</p></section>`;
+  <p class="note">Łapki liczone od dołu arkusza. Środek i wszywka/wklejka: wolny papier po równo na marginesy stron, łapki góra = dół. Okładka: główka i stopka jak w złożonej składce środka (klejona +2 mm), reszta na brzegi arkusza; przody po równo. Naklejki: nadmiar na górę arkusza i po równo na boki.</p></section>`;
   return cards.join('')+(gaps.length>1?sum1:'');
 }
 /* Okładka oprawy klejonej: rozłożona = 2 × szerokość strony + grzbiet; grzbiet = kartki × grubość kartki + 1,5 mm.
