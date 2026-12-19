@@ -225,6 +225,8 @@ const sum=S=>S.reduce((a,x)=>a+x.v,0);
 /* Obwód cylindra: na osi łapek (krótszy bok arkusza) strony i wycinki między łapkami muszą się zmieścić w zadruku cylindra (ok. 696 mm). */
 const cylLen=o=>{const S=o.sh.across==='A'?o.A:o.B;return sum(S)-S[0].v-S[S.length-1].v};
 const cylOK=(o,P)=>cylLen(o)<=(P.cx||700)+1e-6;
+// powód niezmieszczenia: arkusz większy niż maszyna albo za długi zadruk po obwodzie cylindra
+const fitWhy=(o,P)=>o.sh.Y<=P.ms+1e-6&&o.sh.X<=P.ml+1e-6&&!cylOK(o,P)?`zadruk po obwodzie cylindra ${fx(cylLen(o))} mm – ponad ${fx(P.cx||700)} mm (arkusz się mieści)`:'nie mieści się w maszynie';
 // 696–700: dopuszczalne, ale trzeba uprzedzić maszynistę
 const cylWarn=(o,P)=>{const c=cylLen(o), a=P.cy||696;return c>a+1e-6&&c<=(P.cx||700)+1e-6?`<div class="fold"><span class="warn">⚠ Zadruk po obwodzie cylindra ${fx(c)} mm – więcej niż ${fx(a)} mm. Uprzedź maszynistę i sprawdź, czy obecnie da się drukować więcej niż ${fx(a)} mm.</span></div>`:''};
 // na zadanym arkuszu: gdy zadruk przekracza obwód, wycinki wracają w stronę minimalnych, a papier idzie na łapki
@@ -370,7 +372,7 @@ function card(title,key,P){
   return `<section class="card"><h2>${title}</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${dim(oth)} mm</b>${oth.sh.fits?'':' (nie mieści się w maszynie)'}</div>
-  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${note(sel.pages)} (${sel.k} × ${sel.r})${isBest?' – największa w maszynie':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span>${sel.pf>0?`<span>przefalc <b>${fx(sel.pf)} mm</b></span>`:sel.pf<0?'<span>arkusz <b>na równo</b> (przód przy łapkach, bez przefalcu)</span>':''}<span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}</div>${cylWarn(sel,P)}
+  <div class="facts"><span>składka <b>${sel.pages}-stronicowa</b>${note(sel.pages)} (${sel.k} × ${sel.r})${isBest?' – największa w maszynie':''}</span><span>${P.spineTxt}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span>${sel.pf>0?`<span>przefalc <b>${fx(sel.pf)} mm</b></span>`:sel.pf<0?'<span>arkusz <b>na równo</b> (przód przy łapkach, bez przefalcu)</span>':''}<span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sh.fits?'':`<span class="warn">${fitWhy(sel,P)}</span>`}</div>${cylWarn(sel,P)}
   ${foldBox(sel.pages)}
   ${alt?`<div class="alt">Do rozważenia: <button type="button" data-k="${key}" data-p="${alt.pages}">składka ${alt.pages} → ${dim(alt)} mm</button></div>`:''}
   ${draw(sel)}${legend(false,sel.pages===64)}
@@ -772,7 +774,7 @@ function cardOk(P){
   return `<section class="card"><h2>Okładka – oprawa ${zs?'zeszytowa':'klejona'}</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${dim(oth)} mm</b>${oth.sh.fits?'':' (nie mieści się w maszynie)'}</div>
-  <div class="facts"><span><b>${cv==='full'?'Pełny format':'Pół formatu'}: ${sel.n} ${okW(sel.n)}</b> na arkuszu (${sel.k} × ${sel.r})${cv==='half'?` – arkusz do ${HALF.short} × ${HALF.long} (pełny format: ${nFull})`:''}</span>${lipNote(cv)}<span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}${cv==='half'&&sel.sh.fits&&!inHalf(sel)?`<span class="warn">większy niż typowe pół formatu (do ${HALF.short} × ${HALF.long})</span>`:''}</div>  ${cylWarn(sel,P)}
+  <div class="facts"><span><b>${cv==='full'?'Pełny format':'Pół formatu'}: ${sel.n} ${okW(sel.n)}</b> na arkuszu (${sel.k} × ${sel.r})${cv==='half'?` – arkusz do ${HALF.short} × ${HALF.long} (pełny format: ${nFull})`:''}</span>${lipNote(cv)}<span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':`<span class="warn">${fitWhy(sel,P)}</span>`}${cv==='half'&&sel.sh.fits&&!inHalf(sel)?`<span class="warn">większy niż typowe pół formatu (do ${HALF.short} × ${HALF.long})</span>`:''}</div>  ${cylWarn(sel,P)}
 
   <div class="calc">${zs?`<div>okładka rozłożona: <code>2 × ${fx(P.w)} = ${fx(CW)} × ${fx(P.h)} mm</code> (bez grzbietu, wycinki jak w arkuszu środka – bez +2 mm)</div>`:`<div>okładka rozłożona: <code>2 × ${fx(P.w)} + ${fx(sp)} grzbiet = ${fx(CW)} × ${fx(P.h)} mm</code></div>
   <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div>`}
