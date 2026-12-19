@@ -139,6 +139,7 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <div><label for="g">Martwe pole długich boków</label><input class="sm" id="g" type="number" min="0" step="0.5" value="11"><small>chwyt + strona przeciwna, każde</small></div>
 <div><label for="b">Margines krótszych boków</label><input class="sm" id="b" type="number" min="0" step="0.5" value="3"><small>każdy</small></div>
 <div><label for="ms">Maszyna – krótszy bok</label><input class="sm" id="ms" type="number" min="100" step="1" value="720"></div>
+<div><label for="cy">Zadruk po obwodzie cylindra</label><input class="sm" id="cy" type="number" min="100" step="1" value="696"><small>guma 700, realnie ok. 696</small></div>
 <div><label for="ml">Maszyna – dłuższy bok</label><input class="sm" id="ml" type="number" min="100" step="1" value="1020"></div>
 </div>
 <div class="params"><b style="width:100%;font-size:14px">Arkusz optymalny</b>
@@ -162,8 +163,8 @@ tbody tr.sel{background:var(--zone);box-shadow:inset 3px 0 var(--blue)}
 <script>
 {
 const $=id=>document.getElementById(id);
-const NUM=['w','h','s','f','g','b','ms','ml','so','ho','mz','pf','pfx','go','ag','ao','gr','obj','tk','ct','sx','sy','m1x','m1y','m2x','m2y','m3x','m3y','m4x','m4y','wp'];
-const DEF={w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,pfx:13,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:'half',fin:'brak',cb:'klej',job:'klej',part:'sr',akm:'min',sx:1000,sy:700,mb:'klej',eC:true,eN:false,eW:false,m1x:1000,m1y:700,m2x:700,m2y:500,m3x:610,m3y:430,m4x:700,m4y:500,wp:4,ct:3,mode:'sk',lvl:'min'};
+const NUM=['cy','w','h','s','f','g','b','ms','ml','so','ho','mz','pf','pfx','go','ag','ao','gr','obj','tk','ct','sx','sy','m1x','m1y','m2x','m2y','m3x','m3y','m4x','m4y','wp'];
+const DEF={cy:696,w:165,h:235,s:3,f:2,g:11,b:3,ms:720,ml:1020,so:8,ho:8,mz:5,pf:10,pfx:13,go:13,ag:4,ao:6,gr:115,pap:'kreda',obj:160,tk:'',cov:'half',fin:'brak',cb:'klej',job:'klej',part:'sr',akm:'min',sx:1000,sy:700,mb:'klej',eC:true,eN:false,eW:false,m1x:1000,m1y:700,m2x:700,m2y:500,m3x:610,m3y:430,m4x:700,m4y:500,wp:4,ct:3,mode:'sk',lvl:'min'};
 const PRE=[[165,235],[226,326],[148,210],[170,240],[210,297],[297,210],[235,165],[125,195]];
 /* warianty ułożenia składki: [k – stron wzdłuż szerokości (przez grzbiet), r – stron wzdłuż wysokości (główkami)] */
 const LAY=[[[2,1]],[[2,2]],[[2,3]],[[4,2],[2,4]],[[4,3],[2,6]],[[4,4]],[[8,4],[4,8]]]; // 4,8,12,16,24 (2×12),32,64
@@ -220,6 +221,15 @@ function axisB(P,kind,lvl,r,H,mB,acr){
   return S;
 }
 const sum=S=>S.reduce((a,x)=>a+x.v,0);
+/* Obwód cylindra: na osi łapek (krótszy bok arkusza) strony i wycinki między łapkami muszą się zmieścić w zadruku cylindra (ok. 696 mm). */
+const cylLen=o=>{const S=o.sh.across==='A'?o.A:o.B;return sum(S)-S[0].v-S[S.length-1].v};
+const cylOK=(o,P)=>cylLen(o)<=(P.cy||696)+1e-6;
+// na zadanym arkuszu: gdy zadruk przekracza obwód, wycinki wracają w stronę minimalnych, a papier idzie na łapki
+function capCyl(R,X0,C){const n=R.length-1, ex=sum(R)-R[0].v-R[n].v-C;if(ex<=1e-9)return R;
+  let red=0;R.forEach((x,i)=>{if(i>0&&i<n&&(x.t==='g'||x.t==='c'))red+=x.v-X0[i].v});
+  const t=red>1e-9?Math.min(1,ex/red):0;let fr=0;
+  R.forEach((x,i)=>{if(i>0&&i<n&&(x.t==='g'||x.t==='c')){const d=t*(x.v-X0[i].v);x.v-=d;fr+=d}});
+  R[0].v+=fr/2;R[n].v+=fr/2;return R}
 const better=(o,b)=>!b||(o.sh.fits&&!b.sh.fits)||(o.sh.fits===b.sh.fits&&o.sh.area<b.sh.area);
 
 /* Martwe pole (g) leży wzdłuż dłuższych boków arkusza: oś, do której jest dodawane, daje krótszy bok. */
@@ -234,6 +244,7 @@ function build(P,kind,lvl,k,r,W,H,only){
     const o={k,r,W,H,kind,lvl,A,B,tA,tB,pages:k*r*2,
       pf:kind==='zesz'&&lvl==='opt'?(across==='A'&&k>2?-1:P.pf):0,
       sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g}};
+    o.sh.fits=o.sh.fits&&cylOK(o,P);
     o.util=k*r*W*H/o.sh.area;
     if(better(o,best))best=o;
   }
@@ -564,7 +575,8 @@ function spread(o0,o1,L,S,P,cap){
     return [R,t];
   };
   const grA=ac==='A';
-  const [A,ta]=ax(o0.A,ok1?o1.A:null,avA,false,grA), [B,tb]=ax(o0.B,ok1?o1.B:null,avB,true,!grA);
+  const C=P.cy||696, ax2=(X0,X1,av,isB,grip)=>{const[R,t]=ax(X0,X1,av,isB,grip);return [grip?capCyl(R,X0,C):R,t]};
+  const [A,ta]=ax2(o0.A,ok1?o1.A:null,avA,false,grA), [B,tb]=ax2(o0.B,ok1?o1.B:null,avB,true,!grA);
   return {...base,A,B,tA:sum(A),tB:sum(B),t:Math.min(ta,tb),tt:grA?[ta,tb]:[tb,ta],face:o0.face,sh:{...o0.sh}};
 }
 /* Złożona składka środka: co zostaje przy główce i stopce (brzegi arkusza – łapki/margines – też się wliczają).
@@ -594,7 +606,7 @@ function stickZ(P,lvl,k,r,W,H,only){
     A.push({t:'e',v:e,l:'przód + przefalc'});
     const B=axisB(P,'zesz',lvl,r,H,mB,!acr);
     const tA=sum(A), tB=sum(B), Y=acr?tA:tB, need=acr?tB:tA, X=Math.max(need,Y);
-    const o={k,r,W,H,kind:'nz',face,flip:k===2&&acr,lvl,A,B,tA,tB,pages:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g}};
+    const o={k,r,W,H,kind:'nz',face,flip:k===2&&acr,lvl,A,B,tA,tB,pages:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g}};o.sh.fits=o.sh.fits&&cylOK(o,P);
     o.util=k*r*W*H/o.sh.area;
     if(better(o,best))best=o;
   }
@@ -648,7 +660,7 @@ function cardMt(P){
    const cands=rq=>{const C=[];for(let k=1;k<=6;k++)for(let r=1;r<=6;r++)for(const ac of['A','B']){const o=mk(lv=>coverBuild(P,lv,k,r,CW,P.h,ac,rq),L,S);if(o){o.pw=P.w;o.spine=sp;C.push({o,n:k*r})}}return C};
    const zA=C=>{if(!zs)return C;const a=C.filter(c=>c.o.sh.across==='A'&&fitOn(c.o,L,S)), ba=mtElem(P,L,S,a), bb=mtElem(P,L,S,C);return ba&&(!bb||ba.n>=bb.n-1)?a:C}; // zeszytowa: przefalc na łapkach
    const free=mtElem(P,L,S,zA(cands(null)));cvB=mtElem(P,L,S,zA(cands(req)));
-   if(cvB){const o=cvB.o, ac=o.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, A=zs?lipDist(o.A,avA,P.pf,P.pfx||13):equalize(o.A,avA), B=o.B.map(x=>({...x})), ex=avB-sum(B);
+   if(cvB){const o=cvB.o, ac=o.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, A0=zs?lipDist(o.A,avA,P.pf,P.pfx||13):equalize(o.A,avA), A=ac==='A'?capCyl(A0,o.A,P.cy||696):A0, B=o.B.map(x=>({...x})), ex=avB-sum(B);
      if(ex>1e-9){B[0].v+=ex/2;B[B.length-1].v+=ex/2;B[0].l+=` (+${fx(ex/2)})`;B[B.length-1].l+=` (+${fx(ex/2)})`}
      cvB={...cvB,o:{...o,A,B,tA:sum(A),tB:sum(B)}}}
    if(free&&(!cvB||cvB.n<free.n)){
@@ -727,7 +739,7 @@ function coverBuild(P,lvl,k,r,CW,H,only,req){
       if(mf>0)A.forEach((x,i)=>{if(/\+ przefalc|z przefalcem/.test(x.l||''))return;if(x.t==='e'&&x.v<mf)A[i]={...x,v:mf,l:'przód (maks. przefalc)'};else if(x.t==='g'&&x.v<2*mf)A[i]={...x,v:2*mf,l:'spad (maks. przefalc)'}});
       if(mf>0){const lm=opt?P.pf:8;A.forEach((x,i)=>{if(!/\+ przefalc|z przefalcem/.test(x.l||''))return;const w=x.t==='e'?1:2;if(x.v<w*(mf+lm))A[i]={...x,v:w*(mf+lm)}})}}
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
-    const o={k,r,W:CW,H,kind:'ok',zs,lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};
+    const o={k,r,W:CW,H,kind:'ok',zs,lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};o.sh.fits=o.sh.fits&&cylOK(o,P);
     o.util=k*r*CW*H/o.sh.area;
     if(better(o,best))best=o;
   }
