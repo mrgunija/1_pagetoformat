@@ -507,6 +507,21 @@ function equalize(X,av){
     const m0=F.map(tr);F.forEach((x,n)=>{R[x[0]].v=x[1]*Math.max(m0[n],lo)})}
   return R;
 }
+/* Okładka zeszytowa na zadanym arkuszu, oś przodów: wolny papier po równo na przody, a przody z przefalcem
+   trzymają się o pfT (10 mm) więcej – przefalc nie maleje, gdy rosną przody. */
+function lipDist(X,av,pfT){
+  const R=X.map(x=>({...x})), F=[];
+  R.forEach((x,i)=>{const lip=/przefalc/.test(x.l||'');if(x.t==='e')F.push([i,1,lip]);else if(x.t==='g'||x.t==='c')F.push([i,2,lip])});
+  const mn=F.map(([i,w])=>R[i].v/w), rest=av-sum(R);
+  const val=(n,m)=>F[n][2]?Math.max(mn[n],m+pfT):Math.max(mn[n],m), cost=m=>F.reduce((a,x,n)=>a+x[1]*(val(n,m)-mn[n]),0);
+  if(rest>1e-9&&F.length){let lo=-1e4,hi=1e4;for(let it=0;it<90;it++){const m=(lo+hi)/2;if(cost(m)>rest)hi=m;else lo=m}
+    F.forEach((x,n)=>{R[x[0]].v=x[1]*val(n,lo)})}
+  return R;
+}
+// przefalc okładki zeszytowej: najmniejsza różnica przód z przefalcem – przód tej samej rozkładówki
+function lipOfCover(A){const side=[];for(let i=1;i<A.length-1;i+=2){const lo=A[i-1], up=A[i+1], t=(x,k)=>x.t==='e'?x.v:x.v/2;
+  side.push([t(lo),/przefalc/.test(lo.l||''),t(up),/przefalc/.test(up.l||'')])}
+  return Math.min(...side.map(([a,la,b,lb])=>la&&!lb?a-b:lb&&!la?b-a:0))}
 function spread(o0,o1,L,S,P,cap){
   const ac=o0.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, f=x=>Math.floor(x*2+1e-9)/2;
   const ok1=o1&&o1.A.length===o0.A.length&&o1.B.length===o0.B.length, base=ok1?o1:o0;
@@ -622,7 +637,7 @@ function cardMt(P){
    const cands=rq=>{const C=[];for(let k=1;k<=6;k++)for(let r=1;r<=6;r++)for(const ac of['A','B']){const o=mk(lv=>coverBuild(P,lv,k,r,CW,P.h,ac,rq),L,S);if(o){o.pw=P.w;o.spine=sp;C.push({o,n:k*r})}}return C};
    const zA=C=>{if(!zs)return C;const a=C.filter(c=>c.o.sh.across==='A'&&fitOn(c.o,L,S)), ba=mtElem(P,L,S,a), bb=mtElem(P,L,S,C);return ba&&(!bb||ba.n>=bb.n-1)?a:C}; // zeszytowa: przefalc na łapkach
    const free=mtElem(P,L,S,zA(cands(null)));cvB=mtElem(P,L,S,zA(cands(req)));
-   if(cvB){const o=cvB.o, ac=o.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, A=equalize(o.A,avA), B=o.B.map(x=>({...x})), ex=avB-sum(B);
+   if(cvB){const o=cvB.o, ac=o.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, A=zs?lipDist(o.A,avA,P.pf):equalize(o.A,avA), B=o.B.map(x=>({...x})), ex=avB-sum(B);
      if(ex>1e-9){B[0].v+=ex/2;B[B.length-1].v+=ex/2;B[0].l+=` (+${fx(ex/2)})`;B[B.length-1].l+=` (+${fx(ex/2)})`}
      cvB={...cvB,o:{...o,A,B,tA:sum(A),tB:sum(B)}}}
    if(free&&(!cvB||cvB.n<free.n)){
@@ -632,7 +647,7 @@ function cardMt(P){
   cards.push(block(`Środek – oprawa ${zs?'zeszytowa':'klejona'}`,L1,S1,in1,in1?`${pl(in1.n,'strona','strony','stron')} – składka ${in1.n}-stronicowa`:'',{A:'strona',B:'strona'},`<div class="fold">Druk 8 kolorów: łapki u góry i u dołu takie same (min. ${fx(P.g)} mm). Wolny papier po równo na marginesy wszystkich stron: główki i stopki${zs?'':', przody'} (brzeg = jeden margines, wycinka = dwa). Złożona składka (brutto, z brzegami arkusza): główka <b>${fx(sg.h)} mm</b>, stopka <b>${fx(sg.f)} mm</b>.</div>`));
   // okładka
   if(st.eC){const[L,S]=sheet(P.m2x,P.m2y), b=cvB, n=b?b.n:0;
-   cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},(zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm</div>`)+(cvReq?`<div class="fold">Główka okładki ≥ <b>${fx(cvReq.h)} mm</b>, stopka ≥ <b>${fx(cvReq.f)} mm</b> – tyle, ile zostaje ze złożonej składki środka${zs?'':' + 2 mm'} (brzegi arkusza środka, np. łapki, też się wliczają).</div>`:'')+cvNote));}
+   cards.push(block(`Okładka – ${zs?'zeszytowa':'klejona'}`,L,S,b,pl(n,'okładka','okładki','okładek'),{A:'okładka',B:'okładka'},(zs?'':`<div class="fold">grzbiet ${fx(sp)} mm · okładka rozłożona ${fx(CW)} × ${fx(P.h)} mm</div>`)+(zs&&b?(()=>{const lp=lipOfCover(b.o.A);return `<div class="fold">Przefalc okładki: <b>${fx(lp)} mm</b>${lp<6-1e-6?' <span class="warn">– za mało (min. 6 mm)</span>':lp<P.pf-1e-6?` (celujemy w ok. ${fx(P.pf)} mm)`:' ✓'}</div>`})():'')+(cvReq?`<div class="fold">Główka okładki ≥ <b>${fx(cvReq.h)} mm</b>, stopka ≥ <b>${fx(cvReq.f)} mm</b> – tyle, ile zostaje ze złożonej składki środka${zs?'':' + 2 mm'} (brzegi arkusza środka, np. łapki, też się wliczają).</div>`:'')+cvNote));}
   // naklejki: zeszytowa – rozkładówka 2 × szer. × wys.; klejona – strony parami, frezem do siebie
   if(st.eN){const[L,S]=sheet(P.m3x,P.m3y), C=[];
    if(zs){for(const k of[2,4])for(let r=1;r<=10;r++)for(const ac of['A','B']){const o=mk(lv=>{const x=stickZ(P,lv,k,r,P.w,P.h,ac);return x&&relaxTop(x,P,lv)},L,S);if(o)C.push({o,n:k*r/2})}}
