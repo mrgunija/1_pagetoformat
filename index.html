@@ -618,7 +618,8 @@ function cardMt(P){
   // okładka: główka i stopka = to, co zostaje ze złożonej składki środka (+2 mm w klejonej)
   if(st.eC&&sg){const[L,S]=sheet(P.m2x,P.m2y), req={h:sg.h+add,f:sg.f+add};cvReq=req;
    const cands=rq=>{const C=[];for(let k=1;k<=6;k++)for(let r=1;r<=6;r++)for(const ac of['A','B']){const o=mk(lv=>coverBuild(P,lv,k,r,CW,P.h,ac,rq),L,S);if(o){o.pw=P.w;o.spine=sp;C.push({o,n:k*r})}}return C};
-   const free=mtElem(P,L,S,cands(null));cvB=mtElem(P,L,S,cands(req));
+   const zA=C=>{if(!zs)return C;const a=C.filter(c=>c.o.sh.across==='A'&&fitOn(c.o,L,S)), ba=mtElem(P,L,S,a), bb=mtElem(P,L,S,C);return ba&&(!bb||ba.n>=bb.n-1)?a:C}; // zeszytowa: przefalc na łapkach
+   const free=mtElem(P,L,S,zA(cands(null)));cvB=mtElem(P,L,S,zA(cands(req)));
    if(cvB){const o=cvB.o, ac=o.sh.across, avA=ac==='A'?S:L, avB=ac==='A'?L:S, A=equalize(o.A,avA), B=o.B.map(x=>({...x})), ex=avB-sum(B);
      if(ex>1e-9){B[0].v+=ex/2;B[B.length-1].v+=ex/2;B[0].l+=` (+${fx(ex/2)})`;B[B.length-1].l+=` (+${fx(ex/2)})`}
      cvB={...cvB,o:{...o,A,B,tA:sum(A),tB:sum(B)}}}
@@ -703,21 +704,27 @@ function cardOk(P){
   if(st.cb!=='zesz'&&P.obj<=0)return '<p class="warn">Podaj objętość środka (liczbę stron).</p>';
   const zs=st.cb==='zesz', auto=thick(st.pap,P.gr), t=P.tk>0?P.tk:auto, leaves=P.obj/2, sp=zs?0:leaves*t+1.5, CW=2*P.w+sp;
   const LAYS=n=>{const L=[];for(let k=1;k<=n;k++)if(n%k===0)L.push([k,n/k]);return L};
-  const res=(n,lvl,hf)=>LAYS(n).flatMap(([k,r])=>['A','B'].map(ac=>{const o=coverBuild(P,lvl,k,r,CW,P.h,ac);if(o){o.pw=P.w;o.spine=sp}return o})).filter(o=>o&&(!hf||(o.sh.Y<=HALF.short&&o.sh.X<=HALF.long))).reduce((b,o)=>better(o,b)?o:b,null);
+  const AB=['A','B'], AO=['A']; // zeszytowa: 'A' = rozkładówki w poprzek łapek – przefalc na łapkach
+  const res=(n,lvl,hf,acs)=>LAYS(n).flatMap(([k,r])=>(acs||AB).map(ac=>{const o=coverBuild(P,lvl,k,r,CW,P.h,ac);if(o){o.pw=P.w;o.spine=sp}return o})).filter(o=>o&&(!hf||(o.sh.Y<=HALF.short&&o.sh.X<=HALF.long))).reduce((b,o)=>better(o,b)?o:b,null);
   // pełny format: najwięcej okładek w maszynie; pół formatu: najwyżej połowa z tego, na arkuszu do 510 × 720
   const inHalf=o=>o.sh.Y<=HALF.short&&o.sh.X<=HALF.long;
   const NS=[...Array(24).keys()].map(i=>24-i);
-  const nFull=NS.find(n=>res(n,'min').sh.fits);
+  const nF=acs=>NS.find(n=>{const o=res(n,'min',0,acs);return o&&o.sh.fits});
+  const fA=zs?nF(AO):null, fAll=nF(AB), useFA=zs&&fA&&fA>=fAll-1, nFull=useFA?fA:fAll, AF=useFA?AO:AB;
   if(!nFull)return `<section class="card"><h2>Okładka</h2><p class="warn">Okładka ${fx(CW)} × ${fx(P.h)} mm nie mieści się w maszynie.</p></section>`;
-  const nHalf=NS.find(n=>n<=Math.floor(nFull/2)&&res(n,'min',1))||Math.max(1,Math.floor(nFull/2)), N={full:nFull,half:nHalf}, cv=st.cov==='full'?'full':'half';
-  const R={full:{min:res(nFull,'min'),opt:res(nFull,'opt')},half:{min:res(nHalf,'min',1)||res(nHalf,'min'),opt:res(nHalf,'opt',1)||res(nHalf,'opt')}};
+  const nH=acs=>NS.find(n=>n<=Math.floor(nFull/2)&&res(n,'min',1,acs));
+  const hA=zs?nH(AO):null, hAll=nH(AB)||Math.max(1,Math.floor(nFull/2)), useHA=zs&&hA&&hA>=hAll-1, nHalf=useHA?hA:hAll, AH=useHA?AO:AB, N={full:nFull,half:nHalf}, cv=st.cov==='full'?'full':'half';
+  const lipNote=c=>{if(!zs)return '';const[u,a,all]=c==='full'?[useFA,fA,fAll]:[useHA,hA,hAll];
+    if(u)return `<span>przefalc okładki na łapkach${all>a?` (z przefalcem przy bokach arkusza zmieściłoby się ${all})`:''}</span>`;
+    return `<span>przefalc okładki przy bokach arkusza${a?` – przy łapkach zmieściłoby się tylko ${a}`:''}</span>`};
+  const R={full:{min:res(nFull,'min',0,AF),opt:res(nFull,'opt',0,AF)},half:{min:res(nHalf,'min',1,AH)||res(nHalf,'min',0,AH),opt:res(nHalf,'opt',1,AH)||res(nHalf,'opt',0,AH)}};
   const opt=st.lvl==='opt', sel=R[cv][st.lvl], oth=R[cv][opt?'min':'opt'];
   const okW=n=>n===1?'okładka':(n>=2&&n<=4)?'okładki':'okładek';
   const rows=['full','half'].map(c=>`<tr data-c="${c}" class="${c===cv?'sel':''}"><td>${c==='full'?'pełny format':'pół formatu'} – ${N[c]} ${okW(N[c])}</td><td>${R[c][st.lvl].k} × ${R[c][st.lvl].r}</td><td class="num">${dimT(R[c].min)}</td><td class="num">${dimT(R[c].opt)}</td></tr>`).join('');
   return `<section class="card"><h2>Okładka – oprawa ${zs?'zeszytowa':'klejona'}</h2>
   <div class="big">${dim(sel)} <small>mm</small></div>
   <div class="other">${opt?'optymalny':'minimalny'} · ${opt?'minimalny':'optymalny'}: <b>${dim(oth)} mm</b>${oth.sh.fits?'':' (nie mieści się w maszynie)'}</div>
-  <div class="facts"><span><b>${cv==='full'?'Pełny format':'Pół formatu'}: ${sel.n} ${okW(sel.n)}</b> na arkuszu (${sel.k} × ${sel.r})${cv==='half'?` – arkusz do ${HALF.short} × ${HALF.long} (pełny format: ${nFull})`:''}</span><span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}${cv==='half'&&sel.sh.fits&&!inHalf(sel)?`<span class="warn">większy niż typowe pół formatu (do ${HALF.short} × ${HALF.long})</span>`:''}</div>
+  <div class="facts"><span><b>${cv==='full'?'Pełny format':'Pół formatu'}: ${sel.n} ${okW(sel.n)}</b> na arkuszu (${sel.k} × ${sel.r})${cv==='half'?` – arkusz do ${HALF.short} × ${HALF.long} (pełny format: ${nFull})`:''}</span>${lipNote(cv)}<span>włókno wzdłuż boku arkusza <b>${fx(grainSide(sel))}</b></span><span>wykorzystanie <b>${Math.round(sel.util*100)}%</b></span>${sel.sh.fits?'':'<span class="warn">nie mieści się w maszynie</span>'}${cv==='half'&&sel.sh.fits&&!inHalf(sel)?`<span class="warn">większy niż typowe pół formatu (do ${HALF.short} × ${HALF.long})</span>`:''}</div>
   <div class="calc">${zs?`<div>okładka rozłożona: <code>2 × ${fx(P.w)} = ${fx(CW)} × ${fx(P.h)} mm</code> (bez grzbietu, wycinki jak w arkuszu środka – bez +2 mm)</div>`:`<div>okładka rozłożona: <code>2 × ${fx(P.w)} + ${fx(sp)} grzbiet = ${fx(CW)} × ${fx(P.h)} mm</code></div>
   <div>grzbiet: <code>${fx(P.obj)} str. = ${fx(leaves)} kartek × ${t.toFixed(3).replace('.',',')} mm + 1,5 = ${fx(sp)} mm</code> ${P.tk>0?'(grubość wpisana ręcznie)':`(${st.pap} ${fx(P.gr)} g, średnio)`}</div>`}
   <div>uszlachetnianie: <b>${(FIN[st.fin]||FIN.brak).t}</b> – góra arkusza ${fx(sel.sh.gT)}, łapki (dół) ${fx(sel.sh.gB)} mm, druk 5 kolorów z obracaniem przez mierzycę</div></div>
