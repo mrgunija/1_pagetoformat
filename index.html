@@ -291,6 +291,8 @@ function draw(o){
       let hd;
       if(o.kind==='nk'||o.kind==='nz'){ // frez po lewej w czytaniu: główka = „frez → przód” obrócone o 90° w lewo
         const sg=o.kind==='nz'?((o.k===4&&i<2)||(o.k===2&&o.flip)?-1:1):(i%2===0?-1:1), f=sh.across==='A'?[0,sg]:[sg,0]; hd=[f[1],-f[0]];
+      }else if(o.kind==='ok'&&o.zs){ // okładka zeszytowa: przefalc (przód tylnej okładki) przy krawędzi arkusza; główka = przefalc obrócony o 90° w prawo
+        const s2=(o.k-1-i)%2===0?1:-1, l=sh.across==='A'?[0,s2]:[s2,0]; hd=[-l[1],l[0]];
       }else{ // środki i okładki: rzędy parami główka do główki
         const sg=j%2===0?1:-1; hd=sh.across==='A'?[sg,0]:[0,sg];
       }
@@ -683,10 +685,11 @@ function coverBuild(P,lvl,k,r,CW,H,only,req){
           }
     if(req){ // okładka do złożonej składki: główka i stopka o „add” większe niż w składce; rzędy na przemian, wybór lepszego ułożenia
       let bestB=null;
-      for(const fl of[0,1]){const hu=j=>(j%2===0)!==!!fl, lo=j=>hu(j)?req.f:req.h, up=j=>hu(j)?req.h:req.f, Bx=[];
+      const rq=zs?{h:Math.max(req.h,req.f),f:Math.max(req.h,req.f)}:req;
+      for(const fl of[0,1]){const hu=j=>zs?!fl:(j%2===0)!==!!fl, lo=j=>hu(j)?rq.f:rq.h, up=j=>hu(j)?rq.h:rq.f, Bx=[];
         const mT=across==='B'?gT:side, mBt=across==='B'?gB:side, eT=Math.max(up(r-1),mT), eB=Math.max(lo(0),mBt);
         Bx.push({t:'e',v:eT,l:eT===mT&&mT>up(r-1)?(across==='B'?'góra arkusza':'margines boczny'):(hu(r-1)?'główka':'stopka')});
-        for(let j=r-1;j>=0;j--){Bx.push({t:'p',v:H});if(j>0)Bx.push({t:'g',v:lo(j)+up(j-1),l:hu(j)?'wycinka (stopki)':'wycinka (główki)'})}
+        for(let j=r-1;j>=0;j--){Bx.push({t:'p',v:H});if(j>0)Bx.push({t:'g',v:lo(j)+up(j-1),l:zs?'wycinka':hu(j)?'wycinka (stopki)':'wycinka (główki)'})}
         Bx.push({t:'e',v:eB,l:eB===mBt&&mBt>lo(0)?(across==='B'?'łapki':'margines boczny'):(hu(0)?'stopka':'główka')});
         if(!bestB||sum(Bx)<sum(bestB))bestB=Bx}
       B.length=0;B.push(...bestB);
@@ -694,7 +697,7 @@ function coverBuild(P,lvl,k,r,CW,H,only,req){
     A.push(across==='A'?bot:{...sd});if(!req)B.push(across==='B'?bot:{...sd});
     if(zs){const fl=face+(opt?P.pf:8), L=A.length-1;A[L]={...A[L],v:Math.max(A[L].v,fl)};A[L].l=A[L].v===fl?'przód + przefalc':A[L].l+' (z przefalcem)'}
     const tA=sum(A), tB=sum(B), Y=across==='A'?tA:tB, need=across==='A'?tB:tA, X=Math.max(need,Y);
-    const o={k,r,W:CW,H,kind:'ok',lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};
+    const o={k,r,W:CW,H,kind:'ok',zs,lvl,A,B,tA,tB,n:k*r,sh:{across,X,Y,pad:X-need,area:X*Y,fits:Y<=P.ms&&X<=P.ml,g,gT:eT,gB:eBt}};
     o.util=k*r*CW*H/o.sh.area;
     if(better(o,best))best=o;
   }
